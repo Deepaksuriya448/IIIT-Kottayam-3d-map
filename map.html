@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IIIT Kottayam 3D Campus Navigator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+  #walkRouteBtn {
+    margin-top: 0.75rem;
+    width: 100%;
+    padding: 0.7rem 1.1rem;
+    border-radius: 12px;
+    border: 1px solid rgba(34, 211, 238, 0.55);
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(15, 23, 42, 0.92));
+    color: #e0f2fe;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    box-shadow: 0 6px 20px -8px rgba(34, 211, 238, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  #walkRouteBtn::before {
+    content: "▶";
+    font-size: 0.72rem;
+    color: #22d3ee;
+    transition: transform 0.2s ease;
+  }
+
+  #walkRouteBtn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #22d3ee;
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.38), rgba(14, 116, 144, 0.45));
+    box-shadow: 0 10px 26px -6px rgba(34, 211, 238, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+
+  #walkRouteBtn:hover:not(:disabled)::before {
+    transform: translateX(2px);
+  }
+
+  #walkRouteBtn:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px -4px rgba(34, 211, 238, 0.4);
+  }
+
+  #walkRouteBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    border-color: rgba(148, 163, 184, 0.25);
+    background: rgba(15, 23, 42, 0.65);
+    color: #94a3b8;
+    box-shadow: none;
+  }
+
+  #walkRouteBtn:disabled::before {
+    color: #64748b;
+  }
+</style>
+</head>
+<body class="text-slate-100 select-none">
+
+  <div id="canvas-container"></div>
+  <div id="pin-container"></div>
+
+  <!-- Top Bar -->
+  <div class="fixed top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+    <div class="pointer-events-auto flex items-center gap-3 rounded-2xl bg-slate-900/85 backdrop-blur-xl border border-white/15 px-4 py-2.5 shadow-2xl">
+      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-cyan-500 hover:text-slate-950 text-xs font-semibold text-slate-200 transition" title="Back to Home">
+        &larr; Home
+      </a>
+      <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 font-bold">
+        3D
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm tracking-tight">IIIT Kottayam</span>
+          <span id="status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            LOADING GLB...
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-400">Valavoor Campus • Dijkstra Wayfinding &amp; Decor</div>
+      </div>
+    </div>
+
+    <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2 rounded-2xl bg-slate-900/85 backdrop-blur-xl border border-white/15 p-1.5 shadow-2xl">
+      <button id="btn-day" title="Day Mode (D)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 transition">Day</button>
+      <button id="btn-night" title="Night Mode (D)" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-white/10 transition">Night</button>
+      <button id="btn-decor" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-slate-300 border border-white/15 transition">Decor: OFF</button>
+      <button id="btn-pins" title="Toggle Pins (P)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 text-white transition">Pins: ON</button>
+      <button id="btn-top" title="Top-Down View (T)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-cyan-500 hover:text-slate-950 text-white transition">Top View</button>
+      <button id="btn-reset" title="Reset View (R)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">Reset View</button>
+      <label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg">
+        Load .GLB
+        <input id="glb-input" type="file" accept=".glb,.gltf" class="hidden" />
+      </label>
+    </div>
+  </div>
+
+  <!-- Left Dijkstra Navigation Drawer -->
+  <div id="nav-drawer" class="fixed top-24 left-4 z-20 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-slate-900/85 backdrop-blur-xl border border-white/15 p-4 shadow-2xl transition-all">
+    <div class="flex items-center justify-between gap-2">
+      <div class="text-xs font-bold uppercase tracking-wider text-cyan-400">Dijkstra Shortest Path</div>
+      <button
+        id="btn-drawer-toggle"
+        type="button"
+        aria-expanded="true"
+        aria-controls="drawer-body"
+        title="Minimize panel"
+        class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold leading-none flex items-center justify-center transition"
+      >&minus;</button>
+    </div>
+
+    <div id="drawer-body" class="mt-3">
+      <div class="space-y-2.5">
+        <div>
+          <label for="start-select" class="text-[11px] text-slate-400 font-medium">Start Building</label>
+          <select id="start-select" class="mt-1 w-full rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex-1 h-px bg-white/10"></div>
+          <button
+            id="btn-swap"
+            type="button"
+            title="Swap Start and Destination"
+            class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 border border-white/15 text-xs font-bold text-cyan-300 transition shadow"
+          >&#8644; Swap</button>
+          <div class="flex-1 h-px bg-white/10"></div>
+        </div>
+
+        <div>
+          <label for="end-select" class="text-[11px] text-slate-400 font-medium">Destination Building</label>
+          <select id="end-select" class="mt-1 w-full rounded-xl bg-slate-800 border border-white/10 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400"></select>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btn-route" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs shadow-lg transition">
+            Find Shortest Route
+          </button>
+          <button
+            id="btn-clear-route"
+            type="button"
+            title="Clear active route"
+            class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-rose-500/20 hover:text-rose-300 border border-white/15 text-xs font-semibold text-slate-200 transition"
+          >Clear</button>
+        </div>
+      </div>
+
+      <div id="route-stats" class="mt-3.5 rounded-xl bg-slate-950/70 border border-white/10 p-3 hidden">
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div class="text-[10px] text-slate-400">DISTANCE</div>
+            <div id="stat-dist" class="text-sm font-bold text-cyan-400 mt-0.5">0 m</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">WALK TIME</div>
+            <div id="stat-time" class="text-sm font-bold text-white mt-0.5">0 min</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400">NODES</div>
+            <div id="stat-nodes" class="text-sm font-bold text-emerald-400 mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+      <button id="walkRouteBtn" type="button" disabled>Walk Route</button>
+      <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap gap-x-2.5 gap-y-1 text-[10px] text-slate-400">
+        <span><kbd class="px-1 py-0.5 rounded bg-white/10 text-slate-200 font-mono">R</kbd> Reset</span>
+        <span><kbd class="px-1 py-0.5 rounded bg-white/10 text-slate-200 font-mono">T</kbd> Top</span>
+        <span><kbd class="px-1 py-0.5 rounded bg-white/10 text-slate-200 font-mono">D</kbd> Day/Night</span>
+        <span><kbd class="px-1 py-0.5 rounded bg-white/10 text-slate-200 font-mono">P</kbd> Pins</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Building Info Card (Bottom-Right) -->
+  <div id="info-card" class="hidden fixed bottom-28 right-4 z-30 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-white/15 p-4 shadow-2xl">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <span id="info-category" class="inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+          Campus
+        </span>
+        <h3 id="info-name" class="mt-1.5 text-sm font-bold text-white leading-snug">Building Name</h3>
+      </div>
+      <button
+        id="info-close"
+        type="button"
+        aria-label="Close building info"
+        class="shrink-0 w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white text-base leading-none flex items-center justify-center transition"
+      >&times;</button>
+    </div>
+
+    <p id="info-desc" class="mt-2 text-xs text-slate-300 leading-relaxed"></p>
+
+    <div class="mt-3 pt-2.5 border-t border-white/10 grid grid-cols-2 gap-2 text-[11px]">
+      <div>
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Floors</div>
+        <div id="info-floors" class="mt-0.5 font-medium text-slate-100">&mdash;</div>
+      </div>
+      <div>
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Timings</div>
+        <div id="info-timings" class="mt-0.5 font-medium text-cyan-300">&mdash;</div>
+      </div>
+    </div>
+
+    <button
+      id="info-route-btn"
+      type="button"
+      class="mt-3.5 w-full py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs shadow-lg transition"
+    >
+      Route Here
+    </button>
+  </div>
+
+  <!-- Bottom Filter Controls & Building Quick-Select Strip -->
+  <div class="fixed bottom-4 left-4 right-4 z-20 flex flex-col gap-2 pointer-events-none">
+    <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+      <div class="relative flex items-center">
+        <input
+          id="building-search"
+          type="text"
+          placeholder="Filter buildings..."
+          aria-label="Filter buildings"
+          class="w-44 sm:w-52 rounded-xl bg-slate-900/85 backdrop-blur-xl border border-white/15 px-3 py-1.5 text-xs text-white placeholder-slate-400 shadow-lg focus:outline-none focus:border-cyan-400"
+        />
+      </div>
+      <div id="zone-chips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" data-zone="All" class="zone-chip px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-cyan-500 text-slate-950 border border-cyan-400/50 shadow transition">All</button>
+        <button type="button" data-zone="Academic" class="zone-chip px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-900/85 text-slate-200 hover:bg-white/15 border border-white/15 backdrop-blur-md shadow transition">Academic</button>
+        <button type="button" data-zone="Hostels" class="zone-chip px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-900/85 text-slate-200 hover:bg-white/15 border border-white/15 backdrop-blur-md shadow transition">Hostels</button>
+        <button type="button" data-zone="Dining" class="zone-chip px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-900/85 text-slate-200 hover:bg-white/15 border border-white/15 backdrop-blur-md shadow transition">Dining</button>
+        <button type="button" data-zone="Admin" class="zone-chip px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-900/85 text-slate-200 hover:bg-white/15 border border-white/15 backdrop-blur-md shadow transition">Admin</button>
+      </div>
+    </div>
+
+    <div id="building-bar" class="pointer-events-auto flex gap-2 overflow-x-auto pb-1"></div>
+  </div>
+  
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-500/40 text-xs font-medium text-cyan-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script src="js/scene.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/buildings-info.js"></script>
+  <script src="js/campus.js"></script>
+  <script src="js/dijkstra.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IIIT Kottayam | 3D Campus Navigator</title>
+  <link rel="stylesheet" href="css/home.css" />
+  <style>
+    .quick-jumps {
+      margin-top: 1.75rem;
+    }
+
+    .quick-jumps-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 0.65rem;
+    }
+
+    .quick-jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .jump-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+
+    .jump-chip:hover {
+      border-color: #22d3ee;
+      color: #22d3ee;
+      transform: translateY(-1px);
+    }
+
+    .controls-guide {
+      margin-top: 1.35rem;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      font-size: 0.84rem;
+    }
+
+    .controls-guide strong {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .controls-guide .dot {
+      color: #22d3ee;
+    }
+
+    /* Project Team Section */
+    team-section {
+    max-width: 1140px;
+    margin: 0 auto 5rem;
+    padding: 0 1.5rem;
+  }
+
+  .team-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .team-header .team-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #22d3ee;
+    margin-bottom: 0.75rem;
+  }
+
+  .team-header h2 {
+    font-size: 2rem;
+    color: #f8fafc;
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .team-header p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #94a3b8;
+  }
+
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.35rem;
+  }
+
+  .team-card {
+    position: relative;
+    padding: 1.65rem 1.45rem;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.65));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .team-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent, #22d3ee);
+    opacity: 0.75;
+    transition: opacity 0.25s ease;
+  }
+
+  .team-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent, #22d3ee);
+    box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.65),
+                0 0 24px -10px var(--accent, #22d3ee);
+  }
+
+  .team-card:hover::before {
+    opacity: 1;
+  }
+
+  .team-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    margin-bottom: 1rem;
+  }
+
+  .team-avatar {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #0f172a;
+    background: var(--accent, #22d3ee);
+    box-shadow: 0 6px 18px -6px var(--accent, #22d3ee);
+  }
+
+  .team-card h3 {
+    margin: 0 0 0.2rem;
+    font-size: 1.12rem;
+    color: #f8fafc;
+  }
+
+  .team-role {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent, #22d3ee);
+  }
+
+  .team-card p {
+    margin: 0 0 1.1rem;
+    font-size: 0.87rem;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+
+  .team-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .team-pill {
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Top Navigation Bar -->
+  <header class="navbar">
+    <div class="logo">
+      <span class="logo-badge">3D</span>
+      <span>IIIT Kottayam Navigator</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#team">Team</a>
+      <a href="map.html" class="btn-outline">Open 3D Map</a>
+    </nav>
+  </header>
+
+  <!-- 2. Main Hero Section -->
+  <main class="hero">
+    <span class="tag">Valavoor Campus • Interactive Diorama</span>
+    <h1>Explore the Campus in Real-Time 3D</h1>
+    <p>
+      Navigate academic blocks, hostels, and campus roads in 3D, switch between day and night views,
+      and calculate the shortest walking path using Dijkstra routing.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="map.html" class="btn-primary">Open 3D Campus Map &rarr;</a>
+    </div>
+
+    <!-- Quick-Jump Landmark Deep Links -->
+    <div class="quick-jumps">
+      <span class="quick-jumps-label">Jump Directly To a Zone</span>
+      <div class="quick-jump-links">
+        <a href="map.html?focus=Academic" class="jump-chip">Academic Block &rarr;</a>
+        <a href="map.html?focus=Hostel" class="jump-chip">Hostels &rarr;</a>
+        <a href="map.html?focus=Admin" class="jump-chip">Admin Block &rarr;</a>
+        <a href="map.html?focus=Dining" class="jump-chip">Dining Hall &rarr;</a>
+        <a href="map.html?focus=Theatre" class="jump-chip">Open Area Theatre &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Concise 3D Controls Guide -->
+    <div class="controls-guide" aria-label="3D Controls Guide">
+      <strong>Controls:</strong>
+      <span>Left-click: Orbit</span>
+      <span class="dot">&bull;</span>
+      <span>Right-click: Pan</span>
+      <span class="dot">&bull;</span>
+      <span>Scroll: Zoom</span>
+    </div>
+  </main>
+
+  <!-- 3. Feature Cards -->
+  <section id="features" class="features">
+    <div class="feature-card">
+      <h3>3D Campus Diorama</h3>
+      <p>Orbit, pan, and zoom across buildings, roads, and terrain smoothly, or switch to a top-down bird's-eye view.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Dijkstra Shortest Path</h3>
+      <p>Pick a start and destination block, swap endpoints in one click, and view distance, walk time, and explored nodes.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Live Search &amp; Building Info</h3>
+      <p>Filter blocks by name or zone, click any 3D pin for details and timings, and route there instantly.</p>
+    </div>
+  </section>
+
+<!-- 4. Project Team Section -->
+  <section id="team" class="team-section">
+  <div class="team-header">
+    <span class="team-tag">Built By</span>
+    <h2>Meet the Project Team</h2>
+    <p>The people behind the IIIT Kottayam 3D Campus Navigator.</p>
+  </div>
+
+  <div class="team-grid">
+    <div class="team-card" style="--accent: #22d3ee;">
+      <div class="team-card-top">
+        <div class="team-avatar">MA</div>
+        <div>
+          <h3>Mahadheva</h3>
+          <span class="team-role">3D Modeling &amp; Terrain</span>
+        </div>
+      </div>
+      <p>Blender campus diorama editing, building placement, terrain alignment, and GLB export optimization.</p>
+      <div class="team-tags">
+        <span class="team-pill">Blender</span>
+        <span class="team-pill">GLB</span>
+        <span class="team-pill">Terrain</span>
+      </div>
+    </div>
+
+    <div class="team-card" style="--accent: #38bdf8;">
+      <div class="team-card-top">
+        <div class="team-avatar">DE</div>
+        <div>
+          <h3>Deepak</h3>
+          <span class="team-role">Routing &amp; Graph Algorithms</span>
+        </div>
+      </div>
+      <p>Campus road network mapping, Dijkstra shortest-path implementation, and distance &amp; walk-time calculation.</p>
+      <div class="team-tags">
+        <span class="team-pill">Dijkstra</span>
+        <span class="team-pill">Graphs</span>
+        <span class="team-pill">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="team-card" style="--accent: #a78bfa;">
+      <div class="team-card-top">
+        <div class="team-avatar">AD</div>
+        <div>
+          <h3>Aditya</h3>
+          <span class="team-role">UI/UX &amp; Frontend Design</span>
+        </div>
+      </div>
+      <p>Landing page layout, responsive navigation controls, day/night mode styling, and landmark info cards.</p>
+      <div class="team-tags">
+        <span class="team-pill">HTML/CSS</span>
+        <span class="team-pill">UI/UX</span>
+        <span class="team-pill">Day/Night</span>
+      </div>
+    </div>
+
+    <div class="team-card" style="--accent: #34d399;">
+      <div class="team-card-top">
+        <div class="team-avatar">P1</div>
+        <div>
+          <h3>Person 1</h3>
+          <span class="team-role">Data &amp; Landmark Metadata</span>
+        </div>
+      </div>
+      <p>Compiling building descriptions, floor counts, timings, and verifying campus pin coordinates.</p>
+      <div class="team-tags">
+        <span class="team-pill">Metadata</span>
+        <span class="team-pill">Coordinates</span>
+        <span class="team-pill">Docs</span>
+      </div>
+    </div>
+
+    <div class="team-card" style="--accent: #fbbf24;">
+      <div class="team-card-top">
+        <div class="team-avatar">P2</div>
+        <div>
+          <h3>Person 2</h3>
+          <span class="team-role">Testing &amp; Deployment</span>
+        </div>
+      </div>
+      <p>Cross-device responsiveness checks, performance tuning, bug testing, and web hosting setup.</p>
+      <div class="team-tags">
+        <span class="team-pill">QA</span>
+        <span class="team-pill">Performance</span>
+        <span class="team-pill">Hosting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
