@@ -3005,6 +3005,10 @@
     }
 
     updateWalkControlBarUI(first.label, 0, timeline.totalMeters);
+    if (window.VoiceNav) {
+      const voiceCues = window.VoiceNav.buildIndoorVoiceCues(timeline.segments, timeline.destLabel);
+      window.VoiceNav.startSession(voiceCues);
+    }
     showToast(`Walking to ${timeline.destLabel}...`);
   }
 
@@ -3031,6 +3035,7 @@
     document.body.classList.remove('indoor-walking');
     document.getElementById('indoor-walk-bar')?.classList.add('hidden');
     if (walkerAvatar && hideAvatar) walkerAvatar.root.visible = false;
+    if (window.VoiceNav) window.VoiceNav.stopSession();
 
     if (wasActive && restoreCam && window.isIndoorMode) {
       if (prevKey === 'ab2' && prevView) applyAB2FloorView(prevView, false);
@@ -3156,6 +3161,7 @@
     const pct = walkState.totalDuration > 0 ? walkState.progressTime / walkState.totalDuration : 1;
     const remM = Math.max(0, walkState.totalMeters - distDone);
     updateWalkControlBarUI(seg.label, pct, remM);
+    if (!walkState.paused && window.VoiceNav) window.VoiceNav.updateProgress(distDone);
 
     // Arrival!
     if (walkState.progressTime >= walkState.totalDuration) {
@@ -3167,6 +3173,7 @@
       if (currentBuildingKey === 'ab2') applyAB2FloorView(String(destFloor), false);
       if (currentBuildingKey === 'dining') applyDHFloorView(String(destFloor), false);
       updateWalkControlBarUI(`Arrived at ${walkState.destLabel}!`, 1, 0);
+      if (window.VoiceNav) window.VoiceNav.announceArrival(walkState.destLabel);
       showToast(`Arrived at ${walkState.destLabel}!`);
     }
   }
@@ -3423,6 +3430,7 @@
     document.getElementById('walk-btn-pause')?.addEventListener('click', () => {
       if (!walkState.active) return;
       walkState.paused = !walkState.paused;
+      if (walkState.paused && window.VoiceNav) window.VoiceNav.cancel();
       updateWalkControlBarUI();
     });
     document.getElementById('walk-btn-cam')?.addEventListener('click', () => {
