@@ -1,27 +1,29 @@
 // 7. STANDALONE INDOOR NAVIGATION MODULE
-// Featured: Academic Block -2 (Multi-Floor 1st + 2nd + 3rd Floor with TRUE Triple-Height Open Voids!)
-// Also preserves: Academic Block - 1 (Ground Floor Cutaway Diorama)
+// Featured:
+// - Academic Block - 2 (4-Floor Ground + 1st + 2nd + 3rd Floor with Open F1->F2->F3 Atrium/Lobby Voids!)
+// - Dining Hall (3-Floor Ground Student Mess + 1st Staff/Faculty Mess + 2nd Upper Student Mess!)
+// - Academic Block - 1 (Ground Floor Cutaway Diorama — preserved)
 //
 // Features:
 // - Strict exterior culling (hides ALL non-indoor scene.children on enter; exact restore on exit)
-// - Perimeter 2nd & 3rd-floor slab cutouts creating real triple-height North Atrium Void & South Lobby Void
+// - Perimeter 2nd & 3rd-floor slab cutouts creating real triple-height North Atrium Void & South Lobby Void in AB-2
 // - Tempered glass balustrades & brushed-metal handrails overlooking the 1st-floor Central Lobby
-// - 4 vertical connectors: North Steps (A), Central Steps (B), South Steps (C), Lift (Elevator) across F1 <-> F2 <-> F3
-// - Moving glass elevator cabin + 3D multi-floor staircases spanning F1 -> F2 -> F3
-// - Three.js InstancedMesh interior props for silky 60 FPS (incl. BC 306 Cyber Lab dual-monitor workstations & server racks)
-// - Day/Night lighting sync (warm void skylights, sconces, lab & cyber monitors, cafe & kiosk glow)
-// - Hover highlight + Click-to-Navigate + Accessible Route (Lift Only) mode across all 3 floors
-// - Floor Switcher: All Floors (3D) | Exploded View | 1st Floor | 2nd Floor | 3rd Floor | Exit
-// - Animated glowing cyan/magenta/emerald/amber 3D route tube, directional chevrons, beacons & step-by-step directions
+// - 4 vertical connectors in AB-2: North Steps (A), Central Steps (B), South Steps (C), Lift (F0 <-> F1 <-> F2 <-> F3)
+// - 3 vertical connectors in Dining Hall: West Steps, East Steps, Glass Lift (F0 <-> F1 <-> F2)
+// - Three.js InstancedMesh interior props for silky 60 FPS (incl. Mess tables/benches, Buffet lines, Cyber Lab, VIP Dining)
+// - Day/Night lighting sync (warm void skylights, buffet heat-lamps, pendant lights, cyber monitors, cafe & kiosk glow)
+// - Hover highlight + Click-to-Navigate + Accessible Route (Lift Only) mode across ALL floors
+// - Animated glowing 3D route tubes, directional chevrons, beacons & step-by-step directions
 
 (function () {
   // =========================================================================
   // SHARED STATE
   // =========================================================================
-  let currentBuildingKey = 'ab2'; // 'ab2' | 'ab1'
+  let currentBuildingKey = 'ab2'; // 'ab2' | 'ab1' | 'dining'
   let indoorRoot = null;
   let ab2Group = null;
   let ab1Group = null;
+  let dhGroup = null;
   let studioGrid = null;
   let studioHemi = null;
   let studioDir = null;
@@ -32,25 +34,27 @@
   let clickedRoom = null;
   let accessibleOnly = false;
 
-  // AB-2 Multi-Floor Refs
+  // AB-2 Multi-Floor Refs (4 Floors: Ground F0 + F1 + F2 + F3)
   const AB2_W = 92;
   const AB2_D = 156;
   const AB2_WALL_H = 5.4;
-  const AB2_STACK_GAP = 16;     // realistic double-height floor-to-floor spacing
-  const AB2_EXPLODED_GAP = 48;  // generous exploded view spacing
+  const AB2_STACK_GAP = 16;     // realistic floor-to-floor spacing
+  const AB2_EXPLODED_GAP = 42;  // generous exploded view spacing for 4 floors
   const AB2_OUTDOOR_CONNECTORS = ['R19_05', 'J_AB2_WEST', 'J_AB2_PATH_S'];
 
+  let ab2Floor0Group = null;
   let ab2Floor1Group = null;
   let ab2Floor2Group = null;
   let ab2Floor3Group = null;
   let ab2ConnectorsGroup = null;
   let ab2LiftCabin = null;
   let ab2RouteGroup = null;
+  let ab2RouteF0 = null;
   let ab2RouteF1 = null;
   let ab2RouteF2 = null;
   let ab2RouteF3 = null;
   let ab2RouteVert = null;
-  let ab2FloorView = 'all'; // 'all' | '1' | '2' | '3' | 'exploded'
+  let ab2FloorView = 'all'; // 'all' | '0' | '1' | '2' | '3' | 'exploded'
   let ab2CurrentRoute = null;
   let ab2AnimCurve = null;
   let ab2Chevrons = [];
@@ -64,6 +68,7 @@
   let ab2CyberLedMat = null;
   let ab2CafeGlowMat = null;
   let ab2KioskGlowMat = null;
+  let ab2HeatLampMat = null;
   let ab2CorridorMat = null;
   let ab2WallMat = null;
   let ab2Origin = new THREE.Vector3(206.8, 35.2, 124.1);
@@ -96,8 +101,38 @@
   window.isIndoorMode = false;
 
   // =========================================================================
-  // ACADEMIC BLOCK -2: FLOOR 1 & FLOOR 2 ROOM DEFINITIONS
+  // ACADEMIC BLOCK -2: FLOOR 0 (GROUND), 1, 2 & 3 ROOM DEFINITIONS
   // =========================================================================
+  const AB2_F0_ROOMS = [
+    // North Edge (Stores, Admin Offices, North Steps A, North Entry)
+    { id: 'f0_store_nw', floor: 0, label: 'Store Room 1',       icon: '📦', cx: -37,   cz: -70,  w: 16, d: 14, color: '#cbd5e1', nightColor: '#273449', accent: '#94a3b8', type: 'store' },
+    { id: 'f0_admin1',   floor: 0, label: 'Admin Office 1',     icon: '🏢', cx: -14.5, cz: -71,  w: 25, d: 12, color: '#dbeafe', nightColor: '#1e3a5f', accent: '#3b82f6', type: 'admin' },
+    { id: 'f0_admin2',   floor: 0, label: 'Admin Office 2',     icon: '🗂', cx: 11,    cz: -71,  w: 24, d: 12, color: '#e0e7ff', nightColor: '#262f59', accent: '#6366f1', type: 'admin' },
+    { id: 'f0_steps_n',  floor: 0, label: 'North Steps (A)',    icon: '▤',  cx: 30,    cz: -71,  w: 12, d: 12, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    { id: 'f0_exit_n',   floor: 0, label: 'North Entry',        icon: '↗',  cx: 40.5,  cz: -60,  w: 9,  d: 12, color: '#a5f3fc', nightColor: '#164e63', accent: '#06b6d4', type: 'exit' },
+    // West Wing (Main AB-2 Mess Dining Hall + Handwash/Water + Dish-Drop)
+    { id: 'f0_mess_w',   floor: 0, label: 'AB-2 Mess (West)',   icon: '🍽', cx: -37,   cz: -14,  w: 16, d: 78, color: '#fde68a', nightColor: '#45300b', accent: '#f59e0b', type: 'mess_hall', open: 'E', doorZs: [-36, -6, 18] },
+    { id: 'f0_handwash', floor: 0, label: 'Handwash & Water',   icon: '🚰', cx: -37,   cz: 35,   w: 16, d: 18, color: '#bae6fd', nightColor: '#133a54', accent: '#38bdf8', type: 'handwash' },
+    { id: 'f0_dishdrop', floor: 0, label: 'Dish-Drop & Wash',   icon: '🧽', cx: -37,   cz: 53,   w: 16, d: 16, color: '#cbd5e1', nightColor: '#293548', accent: '#0ea5e9', type: 'dishdrop' },
+    // Center Spine (2 Glass-Front Staff Rooms, Central Steps B, Lift, Main Entrance Lobby, Serving Counter)
+    { id: 'f0_staff_g1', floor: 0, label: 'Staff Room G1',      icon: '💼', cx: 0,     cz: -46,  w: 34, d: 14, color: '#bbf7d0', nightColor: '#143d29', accent: '#22c55e', type: 'office_glass' },
+    { id: 'f0_staff_g2', floor: 0, label: 'Staff Room G2',      icon: '💼', cx: 0,     cz: -29,  w: 34, d: 12, color: '#a7f3d0', nightColor: '#123b32', accent: '#10b981', type: 'office_glass' },
+    { id: 'f0_steps_c',  floor: 0, label: 'Central Steps (B)',  icon: '▤',  cx: -1,    cz: -17,  w: 18, d: 9,  color: '#64748b', nightColor: '#273449', accent: '#f59e0b', type: 'stairs' },
+    { id: 'f0_lift',     floor: 0, label: 'Lift (Elevator)',    icon: '⇅',  cx: 13,    cz: -17,  w: 9,  d: 9,  color: '#bae6fd', nightColor: '#1e3a5f', accent: '#38bdf8', type: 'lift' },
+    { id: 'f0_lobby',    floor: 0, label: 'Ground Main Entry',  icon: '🚪', cx: 0,     cz: 10,   w: 34, d: 34, color: '#e8e4dc', nightColor: '#252f3f', accent: '#22d3ee', type: 'lobby' },
+    { id: 'f0_serving',  floor: 0, label: 'Mess Serving Bay',   icon: '🍲', cx: 0,     cz: 42,   w: 34, d: 22, color: '#fed7aa', nightColor: '#4c260a', accent: '#f97316', type: 'serving' },
+    // East Wing (Maintenance/Store 2, Utility Washrooms & Water, Dining Annex)
+    { id: 'f0_maint',    floor: 0, label: 'Maintenance / Store 2', icon: '🧰', cx: 37, cz: -36,  w: 16, d: 26, color: '#94a3b8', nightColor: '#263345', accent: '#64748b', type: 'store' },
+    { id: 'f0_boys_wc',  floor: 0, label: 'Boys Washroom (G)',  icon: '♂',  cx: 37,    cz: -11,  w: 16, d: 14, color: '#cbd5e1', nightColor: '#2a3547', accent: '#60a5fa', type: 'restroom_m' },
+    { id: 'f0_water',    floor: 0, label: 'Drinking Water (G)', icon: '💧', cx: 37,    cz: 2,    w: 16, d: 10, color: '#7dd3fc', nightColor: '#123850', accent: '#38bdf8', type: 'water' },
+    { id: 'f0_girls_wc', floor: 0, label: 'Girls Washroom (G)', icon: '♀',  cx: 37,    cz: 15,   w: 16, d: 14, color: '#e2b6c2', nightColor: '#4a2632', accent: '#f472b6', type: 'restroom_f' },
+    { id: 'f0_mess_e',   floor: 0, label: 'Dining Annex (E)',   icon: '🍽', cx: 37,    cz: 41,   w: 16, d: 34, color: '#fef08a', nightColor: '#42360c', accent: '#eab308', type: 'mess_hall', open: 'W', doorZs: [34, 49] },
+    // South Edge (South Exit, South Steps C, South Dining Hall)
+    { id: 'f0_exit_s',   floor: 0, label: 'South Exit',         icon: '↙',  cx: -40,   cz: 70,   w: 9,  d: 12, color: '#a5f3fc', nightColor: '#164e63', accent: '#06b6d4', type: 'exit' },
+    { id: 'f0_steps_s',  floor: 0, label: 'South Steps (C)',    icon: '▤',  cx: -26,   cz: 70.5, w: 16, d: 12, color: '#64748b', nightColor: '#273449', accent: '#f59e0b', type: 'stairs' },
+    { id: 'f0_mess_s',   floor: 0, label: 'AB-2 Mess Hall (S)', icon: '🍽', cx: 14,    cz: 70.5, w: 60, d: 13, color: '#fcd34d', nightColor: '#4a2e08', accent: '#f59e0b', type: 'mess_hall_h', doorXs: [-4, 30] },
+  ];
+
   const AB2_F1_ROOMS = [
     // North Edge
     { id: 'sccoops',    floor: 1, label: 'Sccoops',          icon: '☕', cx: -37, cz: -70,  w: 16, d: 14, color: '#fef3c7', nightColor: '#45351a', accent: '#f59e0b', type: 'cafe' },
@@ -176,12 +211,32 @@
     { id: 'f3_cyber_lab',  floor: 3, label: 'BC 306 Cyber Lab',     icon: '🛡', cx: 14,  cz: 70.5, w: 60, d: 13, color: '#059669', nightColor: '#063b2d', accent: '#10b981', type: 'cyber_lab', doorXs: [-4, 32] },
   ];
 
-  const AB2_ALL_ROOMS = AB2_F1_ROOMS.concat(AB2_F2_ROOMS, AB2_F3_ROOMS);
+  const AB2_ALL_ROOMS = AB2_F0_ROOMS.concat(AB2_F1_ROOMS, AB2_F2_ROOMS, AB2_F3_ROOMS);
 
   // =========================================================================
-  // MULTI-FLOOR AB-2 DIJKSTRA GRAPH (F1 + F2 + F3 + 4 Vertical Connectors)
+  // MULTI-FLOOR AB-2 DIJKSTRA GRAPH (F0 + F1 + F2 + F3 + 4 Vertical Connectors)
   // =========================================================================
   const AB2_NODES = {
+    // --- FLOOR 0 (GROUND FLOOR: Mess, Staff Rooms, Admin Offices, Stores, Main Entry) ---
+    f0_c_nw: { floor: 0, xz: [-23.5, -60] }, f0_c_n_adm1: { floor: 0, xz: [-14.5, -60] }, f0_c_n_adm2: { floor: 0, xz: [11, -60] }, f0_c_n_st: { floor: 0, xz: [23.5, -60] }, f0_c_ne: { floor: 0, xz: [23.5, -55] },
+    f0_c_w_st1: { floor: 0, xz: [-23.5, -46] }, f0_c_w_mw1: { floor: 0, xz: [-23.5, -36] }, f0_c_w_st2: { floor: 0, xz: [-23.5, -29] }, f0_c_w_c1: { floor: 0, xz: [-23.5, -11] },
+    f0_c_w_mw2: { floor: 0, xz: [-23.5, -6] }, f0_c_w_lob: { floor: 0, xz: [-23.5, 10] }, f0_c_w_mw3: { floor: 0, xz: [-23.5, 18] }, f0_c_w_c2: { floor: 0, xz: [-23.5, 29] },
+    f0_c_w_hw: { floor: 0, xz: [-23.5, 35] }, f0_c_w_srv: { floor: 0, xz: [-23.5, 42] }, f0_c_w_dd: { floor: 0, xz: [-23.5, 53] }, f0_c_sw: { floor: 0, xz: [-23.5, 58] },
+    f0_c_e_st1: { floor: 0, xz: [23.5, -46] }, f0_c_e_mnt: { floor: 0, xz: [23.5, -36] }, f0_c_e_st2: { floor: 0, xz: [23.5, -29] }, f0_c_e_c1: { floor: 0, xz: [23.5, -11] },
+    f0_c_e_wat: { floor: 0, xz: [23.5, 2] }, f0_c_e_lob: { floor: 0, xz: [23.5, 10] }, f0_c_e_grl: { floor: 0, xz: [23.5, 15] },
+    f0_c_e_c2: { floor: 0, xz: [23.5, 29] }, f0_c_e_anx1: { floor: 0, xz: [23.5, 34] }, f0_c_e_srv: { floor: 0, xz: [23.5, 42] }, f0_c_e_anx2: { floor: 0, xz: [23.5, 49] }, f0_c_se: { floor: 0, xz: [23.5, 58] },
+    f0_c_mid1_c: { floor: 0, xz: [-1, -11] }, f0_c_mid1_l: { floor: 0, xz: [13, -11] }, f0_c_mid2_c: { floor: 0, xz: [0, 29] },
+    f0_c_s_exit: { floor: 0, xz: [-38, 58] }, f0_c_s_st: { floor: 0, xz: [-26, 58] }, f0_c_s_mw: { floor: 0, xz: [-4, 58] }, f0_c_s_srv: { floor: 0, xz: [0, 58] }, f0_c_s_me: { floor: 0, xz: [30, 58] },
+    // Ground Floor room nodes
+    f0_store_nw: { floor: 0, xz: [-37, -69] }, f0_admin1: { floor: 0, xz: [-14.5, -70] }, f0_admin2: { floor: 0, xz: [11, -70] },
+    f0_steps_n: { floor: 0, xz: [30, -70] }, f0_exit_n: { floor: 0, xz: [40.5, -60] },
+    f0_mess_w: { floor: 0, xz: [-37, -14] }, f0_handwash: { floor: 0, xz: [-37, 35] }, f0_dishdrop: { floor: 0, xz: [-37, 53] },
+    f0_staff_g1: { floor: 0, xz: [0, -46] }, f0_staff_g2: { floor: 0, xz: [0, -29] },
+    f0_steps_c: { floor: 0, xz: [-1, -17] }, f0_lift: { floor: 0, xz: [13, -17] },
+    f0_lobby: { floor: 0, xz: [0, 10] }, f0_serving: { floor: 0, xz: [0, 42] },
+    f0_maint: { floor: 0, xz: [37, -36] }, f0_boys_wc: { floor: 0, xz: [37, -11] }, f0_water: { floor: 0, xz: [37, 2] }, f0_girls_wc: { floor: 0, xz: [37, 15] }, f0_mess_e: { floor: 0, xz: [37, 41] },
+    f0_exit_s: { floor: 0, xz: [-40, 70] }, f0_steps_s: { floor: 0, xz: [-26, 70] }, f0_mess_s: { floor: 0, xz: [14, 70] },
+
     // --- FLOOR 1 ---
     c_nw: { floor: 1, xz: [-24, -60] }, c_n_med: { floor: 1, xz: [-12, -60] }, c_n_mid: { floor: 1, xz: [6, -60] }, c_n_st: { floor: 1, xz: [23, -60] }, c_ne: { floor: 1, xz: [23, -55] },
     c_w_202n: { floor: 1, xz: [-23.5, -51] }, c_w_202s: { floor: 1, xz: [-23.5, -24] }, c_w_c1: { floor: 1, xz: [-23.5, -11] }, c_w_201n: { floor: 1, xz: [-23.5, -7] },
@@ -237,6 +292,36 @@
 
   // [a, b, isStairs?]
   const AB2_EDGES = [
+    // Floor 0 (Ground Floor) corridors
+    ['f0_c_nw','f0_c_n_adm1'],['f0_c_n_adm1','f0_c_n_adm2'],['f0_c_n_adm2','f0_c_n_st'],['f0_c_n_st','f0_c_ne'],
+    ['f0_c_nw','f0_c_w_st1'],['f0_c_w_st1','f0_c_w_mw1'],['f0_c_w_mw1','f0_c_w_st2'],['f0_c_w_st2','f0_c_w_c1'],
+    ['f0_c_w_c1','f0_c_w_mw2'],['f0_c_w_mw2','f0_c_w_lob'],['f0_c_w_lob','f0_c_w_mw3'],['f0_c_w_mw3','f0_c_w_c2'],
+    ['f0_c_w_c2','f0_c_w_hw'],['f0_c_w_hw','f0_c_w_srv'],['f0_c_w_srv','f0_c_w_dd'],['f0_c_w_dd','f0_c_sw'],
+    ['f0_c_ne','f0_c_e_st1'],['f0_c_e_st1','f0_c_e_mnt'],['f0_c_e_mnt','f0_c_e_st2'],['f0_c_e_st2','f0_c_e_c1'],
+    ['f0_c_e_c1','f0_c_e_wat'],['f0_c_e_wat','f0_c_e_lob'],['f0_c_e_lob','f0_c_e_grl'],['f0_c_e_grl','f0_c_e_c2'],
+    ['f0_c_e_c2','f0_c_e_anx1'],['f0_c_e_anx1','f0_c_e_srv'],['f0_c_e_srv','f0_c_e_anx2'],['f0_c_e_anx2','f0_c_se'],
+    ['f0_c_w_c1','f0_c_mid1_c'],['f0_c_mid1_c','f0_c_mid1_l'],['f0_c_mid1_l','f0_c_e_c1'],
+    ['f0_c_w_c2','f0_c_mid2_c'],['f0_c_mid2_c','f0_c_e_c2'],
+    ['f0_c_s_exit','f0_c_s_st'],['f0_c_s_st','f0_c_sw'],['f0_c_sw','f0_c_s_mw'],['f0_c_s_mw','f0_c_s_srv'],['f0_c_s_srv','f0_c_se'],['f0_c_se','f0_c_s_me'],
+    // Floor 0 rooms
+    ['f0_store_nw','f0_c_nw'],['f0_admin1','f0_c_n_adm1'],['f0_admin2','f0_c_n_adm2'],
+    ['f0_steps_n','f0_c_n_st'],['f0_exit_n','f0_c_n_st'],['f0_exit_n','f0_c_ne'],
+    ['f0_mess_w','f0_c_w_mw1'],['f0_mess_w','f0_c_w_mw2'],['f0_mess_w','f0_c_w_mw3'],
+    ['f0_handwash','f0_c_w_hw'],['f0_dishdrop','f0_c_w_dd'],
+    ['f0_staff_g1','f0_c_w_st1'],['f0_staff_g1','f0_c_e_st1'],['f0_staff_g2','f0_c_w_st2'],['f0_staff_g2','f0_c_e_st2'],
+    ['f0_steps_c','f0_c_mid1_c'],['f0_lift','f0_c_mid1_l'],
+    ['f0_lobby','f0_c_w_lob'],['f0_lobby','f0_c_e_lob'],['f0_lobby','f0_c_mid2_c'],
+    ['f0_serving','f0_c_mid2_c'],['f0_serving','f0_c_w_srv'],['f0_serving','f0_c_e_srv'],['f0_serving','f0_c_s_srv'],
+    ['f0_maint','f0_c_e_mnt'],['f0_boys_wc','f0_c_e_c1'],['f0_water','f0_c_e_wat'],['f0_girls_wc','f0_c_e_grl'],
+    ['f0_mess_e','f0_c_e_anx1'],['f0_mess_e','f0_c_e_anx2'],
+    ['f0_exit_s','f0_c_s_exit'],['f0_steps_s','f0_c_s_st'],['f0_mess_s','f0_c_s_mw'],['f0_mess_s','f0_c_s_me'],
+
+    // === 4 VERTICAL CONNECTORS (F0 <-> F1) ===
+    ['f0_steps_n', 'steps_n', true],   // Staircase A (stairs)
+    ['f0_steps_c', 'steps_c', true],   // Staircase B (stairs)
+    ['f0_steps_s', 'steps_s', true],   // Staircase C (stairs)
+    ['f0_lift',    'lift',    false],  // Lift / Elevator (accessible!)
+
     // Floor 1 corridors
     ['c_nw','c_n_med'],['c_n_med','c_n_mid'],['c_n_mid','c_n_st'],['c_n_st','c_ne'],['c_nw','c_w_202n'],['c_ne','c_e_204n'],
     ['c_w_202n','c_w_202s'],['c_w_202s','c_w_c1'],['c_w_c1','c_w_201n'],['c_w_201n','c_w_st1'],['c_w_st1','c_w_mid'],
@@ -326,7 +411,7 @@
   }
 
   function getAB2FloorY(floorNum) {
-    return (floorNum - 1) * getAB2FloorGap();
+    return floorNum * getAB2FloorGap();
   }
 
   function getAB2Floor2Y() {
@@ -394,6 +479,10 @@
     return { path, distance: dist.get(endId), crossFloor, connector, transitions };
   }
 
+  function ab2FloorName(f) {
+    return f === 0 ? 'Ground Floor' : `Floor ${f}`;
+  }
+
   function buildAB2Directions(res) {
     const p = res.path;
     if (p.length < 2) return ['You are already at your destination.'];
@@ -403,7 +492,7 @@
     const trans = res.transitions || [];
 
     if (res.crossFloor && trans.length) {
-      // Group consecutive transitions using the same vertical shaft (e.g. F1 -> F2 -> F3 via Lift)
+      // Group consecutive transitions using the same vertical shaft (e.g. F0 -> F1 -> F2 -> F3 via Lift)
       const grouped = [];
       trans.forEach((tr) => {
         const last = grouped[grouped.length - 1];
@@ -414,17 +503,17 @@
         }
       });
 
-      out.push(`Walk along the Floor ${startF} ${startF > 1 ? 'balcony ' : ''}corridor to ${grouped[0].connector}.`);
+      out.push(`Walk along the ${ab2FloorName(startF)} ${startF > 1 ? 'balcony ' : ''}corridor to ${grouped[0].connector}.`);
       grouped.forEach((g, idx) => {
         const dir = g.toFloor > g.fromFloor ? 'up' : 'down';
-        out.push(`Take ${g.connector} ${dir} from Floor ${g.fromFloor} to Floor ${g.toFloor}.`);
+        out.push(`Take ${g.connector} ${dir} from ${ab2FloorName(g.fromFloor)} to ${ab2FloorName(g.toFloor)}.`);
         if (idx < grouped.length - 1) {
-          out.push(`Walk across Floor ${g.toFloor} to ${grouped[idx + 1].connector}.`);
+          out.push(`Walk across ${ab2FloorName(g.toFloor)} to ${grouped[idx + 1].connector}.`);
         }
       });
-      out.push(`Follow the Floor ${endF} ${endF > 1 ? 'balcony ' : ''}corridor.`);
+      out.push(`Follow the ${ab2FloorName(endF)} ${endF > 1 ? 'balcony ' : ''}corridor.`);
     } else {
-      out.push(`Walk along the Floor ${startF} ${startF > 1 ? 'balcony ' : ''}corridor following the glowing path.`);
+      out.push(`Walk along the ${ab2FloorName(startF)} ${startF > 1 ? 'balcony ' : ''}corridor following the glowing path.`);
     }
     out.push(`Arrive at ${AB2_NAMES[p[p.length - 1]] || p[p.length - 1]}.`);
     return out;
@@ -497,7 +586,7 @@
   // =========================================================================
   function buildAB2Floor(floorNum, rooms, shared) {
     const g = new THREE.Group();
-    const accent = floorNum === 1 ? '#22d3ee' : (floorNum === 2 ? '#c084fc' : '#34d399');
+    const accent = floorNum === 0 ? '#f59e0b' : (floorNum === 1 ? '#22d3ee' : (floorNum === 2 ? '#c084fc' : '#34d399'));
     const wallCapMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
     const darkFeatureMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.45, metalness: 0.25 });
     const whiteMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.4 });
@@ -508,12 +597,12 @@
       s.position.set(cx, -0.7, cz); s.receiveShadow = true; g.add(s);
       const cf = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.2, d - 0.2), shared.corridorMat);
       cf.rotation.x = -Math.PI / 2; cf.position.set(cx, 0.08, cz); cf.receiveShadow = true; g.add(cf);
-      const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.1, 1.45, d + 0.1)), new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: floorNum === 1 ? 0.9 : 0.78 }));
+      const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.1, 1.45, d + 0.1)), new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: floorNum <= 1 ? 0.9 : 0.78 }));
       rim.position.set(cx, -0.7, cz); g.add(rim);
     };
 
-    if (floorNum === 1) {
-      // Solid slab for 1st Floor
+    if (floorNum <= 1) {
+      // Solid slab for Ground (F0) & 1st Floor (F1)
       addSlabRect(0, 0, AB2_W + 2, AB2_D + 2);
     } else {
       // === TRUE OPEN TRIPLE-HEIGHT VOIDS ON 2ND & 3RD FLOORS ===
@@ -570,15 +659,15 @@
 
     // Perimeter low exterior cutaway walls
     addWall(-1, -AB2_D / 2, AB2_W - 2, 0.8);
-    addWall(floorNum === 1 ? 8 : 0, AB2_D / 2, floorNum === 1 ? AB2_W - 16 : AB2_W, 0.8);
-    addWall(-AB2_W / 2, floorNum === 1 ? -6 : 0, 0.8, floorNum === 1 ? AB2_D - 12 : AB2_D);
-    addWall(AB2_W / 2, floorNum === 1 ? 10 : 0, 0.8, floorNum === 1 ? AB2_D - 20 : AB2_D);
+    addWall(floorNum <= 1 ? 8 : 0, AB2_D / 2, floorNum <= 1 ? AB2_W - 16 : AB2_W, 0.8);
+    addWall(-AB2_W / 2, floorNum <= 1 ? -6 : 0, 0.8, floorNum <= 1 ? AB2_D - 12 : AB2_D);
+    addWall(AB2_W / 2, floorNum <= 1 ? 10 : 0, 0.8, floorNum <= 1 ? AB2_D - 20 : AB2_D);
 
     // Dark architectural feature wall on West of Floor 1 Open Atrium
     if (floorNum === 1) addWall(-14.6, -39, 5.8, 34, AB2_WALL_H + 0.5, darkFeatureMat);
 
     // Instanced prop collectors for this floor
-    const desks = [], chairs = [], monitors = [], cyberMonitors = [], cyberRacks = [], cyberLeds = [], pots = [], leaves = [], sofas = [], coolers = [];
+    const desks = [], chairs = [], monitors = [], cyberMonitors = [], cyberRacks = [], cyberLeds = [], pots = [], leaves = [], sofas = [], coolers = [], crates = [];
 
     rooms.forEach((r) => {
       const mat = new THREE.MeshStandardMaterial({
@@ -744,9 +833,92 @@
       } else if (r.type === 'lift') {
         const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w - 0.5, 5.2, r.d - 0.5)), new THREE.LineBasicMaterial({ color: '#38bdf8' }));
         frame.position.set(r.cx, 2.6, r.cz); g.add(frame);
+      } else if (r.type === 'office_glass') {
+        addWall(r.cx, r.cz - hd, r.w, t);
+        addGlassRailing(r.cx, r.cz + hd, r.w - 2, 0.35, 4.1);
+        [-10, 0, 10].forEach((dx) => {
+          desks.push({ x: r.cx + dx, y: 0.95, z: r.cz - 0.6, sx: 5.5, sy: 0.4, sz: 2.5 });
+          chairs.push({ x: r.cx + dx, y: 0.7, z: r.cz + 1.5, sx: 1.0, sy: 1.2, sz: 1.0 });
+          monitors.push({ x: r.cx + dx, y: 1.65, z: r.cz - 1.1, sx: 1.2, sy: 0.85, sz: 0.16 });
+        });
+      } else if (r.type === 'admin') {
+        addWall(r.cx - hw, r.cz, t, r.d); addWall(r.cx + hw, r.cz, t, r.d);
+        addGlassRailing(r.cx - 5, r.cz + hd, 8, 0.35, 4.0);
+        addGlassRailing(r.cx + 7, r.cz + hd, 8, 0.35, 4.0);
+        // Reception & office workstations + filing cabinets
+        desks.push({ x: r.cx - 5.5, y: 0.95, z: r.cz - 1.2, sx: 6.5, sy: 0.4, sz: 2.4 });
+        desks.push({ x: r.cx + 5.5, y: 0.95, z: r.cz - 1.2, sx: 6.5, sy: 0.4, sz: 2.4 });
+        monitors.push({ x: r.cx - 5.5, y: 1.65, z: r.cz - 1.6, sx: 1.3, sy: 0.85, sz: 0.16 });
+        monitors.push({ x: r.cx + 5.5, y: 1.65, z: r.cz - 1.6, sx: 1.3, sy: 0.85, sz: 0.16 });
+        chairs.push({ x: r.cx - 5.5, y: 0.65, z: r.cz + 1.0, sx: 1.0, sy: 1.1, sz: 1.0 });
+        chairs.push({ x: r.cx + 5.5, y: 0.65, z: r.cz + 1.0, sx: 1.0, sy: 1.1, sz: 1.0 });
+        coolers.push({ x: r.cx - hw + 2.2, y: 1.85, z: r.cz - 2.6, sx: 2.0, sy: 3.4, sz: 2.2 });
+        coolers.push({ x: r.cx + hw - 2.2, y: 1.85, z: r.cz - 2.6, sx: 2.0, sy: 3.4, sz: 2.2 });
+      } else if (r.type === 'store') {
+        addWall(r.cx, r.cz - hd, r.w, t); addWall(r.cx, r.cz + hd, r.w, t);
+        const rows = r.d > 18 ? 3 : 2;
+        for (let i = 0; i < rows; i++) {
+          const rz = r.cz - hd + 4.5 + i * 7.5;
+          coolers.push({ x: r.cx + 3.2, y: 1.9, z: rz, sx: 6.5, sy: 3.6, sz: 1.6 });
+          crates.push({ x: r.cx - 3.6, y: 0.9, z: rz, sx: 2.4, sy: 1.6, sz: 2.2 });
+          crates.push({ x: r.cx - 3.6, y: 2.35, z: rz + 0.4, sx: 1.8, sy: 1.2, sz: 1.8 });
+        }
+      } else if (r.type === 'mess_hall') {
+        addWall(r.cx, r.cz - hd, r.w, t); addWall(r.cx, r.cz + hd, r.w, t);
+        const wallX = r.open === 'E' ? r.cx + hw : r.cx - hw;
+        const doors = (r.doorZs || []).slice().sort((a, b) => a - b);
+        let cur = r.cz - hd;
+        doors.forEach((dz) => {
+          if (dz - 2.6 > cur) addGlassRailing(wallX, (cur + dz - 2.6) / 2, 0.4, dz - 2.6 - cur, 3.8);
+          cur = dz + 2.6;
+        });
+        if (r.cz + hd > cur) addGlassRailing(wallX, (cur + r.cz + hd) / 2, 0.4, r.cz + hd - cur, 3.8);
+        const rows = Math.max(3, Math.floor((r.d - 8) / 8.5));
+        for (let i = 0; i < rows; i++) {
+          const rz = r.cz - hd + 6 + i * 8.4;
+          desks.push({ x: r.cx, y: 1.0, z: rz, sx: 10.2, sy: 0.35, sz: 2.6 });
+          chairs.push({ x: r.cx, y: 0.58, z: rz - 2.0, sx: 9.8, sy: 0.5, sz: 1.0 });
+          chairs.push({ x: r.cx, y: 0.58, z: rz + 2.0, sx: 9.8, sy: 0.5, sz: 1.0 });
+        }
+      } else if (r.type === 'mess_hall_h') {
+        const doors = (r.doorXs || [-4, 30]).slice().sort((a, b) => a - b);
+        let cur = r.cx - hw;
+        doors.forEach((dx) => {
+          if (dx - 2.8 > cur) addGlassRailing((cur + dx - 2.8) / 2, r.cz - hd, dx - 2.8 - cur, 0.4, 3.8);
+          cur = dx + 2.8;
+        });
+        if (r.cx + hw > cur) addGlassRailing((cur + r.cx + hw) / 2, r.cz - hd, r.cx + hw - cur, 0.4, 3.8);
+        [-20, -6, 8, 22].forEach((dx) => {
+          desks.push({ x: r.cx + dx, y: 1.0, z: r.cz, sx: 10.2, sy: 0.35, sz: 2.6 });
+          chairs.push({ x: r.cx + dx, y: 0.58, z: r.cz - 2.0, sx: 9.6, sy: 0.5, sz: 1.0 });
+          chairs.push({ x: r.cx + dx, y: 0.58, z: r.cz + 2.0, sx: 9.6, sy: 0.5, sz: 1.0 });
+        });
+      } else if (r.type === 'serving') {
+        addWall(r.cx, r.cz - hd, 14, t);
+        // Glowing warm serving counter + steel chafing trays + queue rail
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(24, 2.2, 3.6), shared.heatLampMat);
+        counter.position.set(r.cx, 1.1, r.cz - 2.5); g.add(counter);
+        [-9, -4.5, 0, 4.5, 9].forEach((tx) => {
+          coolers.push({ x: r.cx + tx, y: 2.4, z: r.cz - 2.5, sx: 2.8, sy: 0.55, sz: 2.0 });
+        });
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(22, 0.18, 0.18), shared.steelMat);
+        rail.position.set(r.cx, 1.9, r.cz + 3.2); g.add(rail);
+        desks.push({ x: r.cx - 8, y: 0.85, z: r.cz + 6.5, sx: 6.5, sy: 0.3, sz: 2.0 });
+        desks.push({ x: r.cx + 8, y: 0.85, z: r.cz + 6.5, sx: 6.5, sy: 0.3, sz: 2.0 });
+      } else if (r.type === 'handwash') {
+        addWall(r.cx, r.cz - hd, r.w, t); addWall(r.cx, r.cz + hd, r.w, t);
+        [-5.2, -1.7, 1.7, 5.2].forEach((dz) => {
+          coolers.push({ x: r.cx - 4.2, y: 1.25, z: r.cz + dz, sx: 2.2, sy: 2.0, sz: 2.2 });
+        });
+        coolers.push({ x: r.cx + 4.4, y: 1.6, z: r.cz - 5.0, sx: 2.2, sy: 2.9, sz: 2.2 });
+      } else if (r.type === 'dishdrop') {
+        addWall(r.cx, r.cz - hd, r.w, t);
+        const dropCounter = new THREE.Mesh(new THREE.BoxGeometry(10.5, 2.0, 2.6), darkFeatureMat);
+        dropCounter.position.set(r.cx, 1.0, r.cz - 3.0); g.add(dropCounter);
+        coolers.push({ x: r.cx + 4.2, y: 1.8, z: r.cz + 3.2, sx: 2.6, sy: 3.2, sz: 4.0 });
       }
 
-      const lw = r.type === 'classroom' || r.type === 'lab' || r.type === 'lab_f2' || r.type === 'cyber_lab' || r.type === 'lobby' ? 20 : 15.5;
+      const lw = r.type === 'classroom' || r.type === 'lab' || r.type === 'lab_f2' || r.type === 'cyber_lab' || r.type === 'lobby' || r.type === 'mess_hall' || r.type === 'mess_hall_h' || r.type === 'serving' ? 20 : 15.5;
       const lh = 3.8;
       const sp = createIconPillSprite(r.label, r.icon, r.accent, lw, lh, r.type === 'cyber_lab' ? 'rgba(6, 78, 59, 0.94)' : undefined);
       sp.position.set(r.cx, 6.2, r.cz);
@@ -764,11 +936,12 @@
     addInstanced(g, new THREE.DodecahedronGeometry(0.65, 1), shared.foliageMat, leaves);
     addInstanced(g, new THREE.BoxGeometry(1, 1, 1), shared.sofaMat, sofas);
     addInstanced(g, new THREE.BoxGeometry(1, 1, 1), shared.steelMat, coolers);
+    addInstanced(g, new THREE.BoxGeometry(1, 1, 1), shared.crateMat, crates);
 
-    const badgeTitle = floorNum === 1 ? '1ST FLOOR • AB-2' : (floorNum === 2 ? '2ND FLOOR • AB-2' : '3RD FLOOR • AB-2');
-    const badgeBg = floorNum === 1 ? 'rgba(8, 51, 68, 0.95)' : (floorNum === 2 ? 'rgba(59, 7, 100, 0.95)' : 'rgba(6, 78, 59, 0.95)');
-    const badgeZ = floorNum === 1 ? 26 : (floorNum === 2 ? -4 : -34);
-    const fBadge = createIconPillSprite(badgeTitle, String(floorNum), accent, 34, 6.2, badgeBg);
+    const badgeTitle = floorNum === 0 ? 'GROUND • AB-2' : (floorNum === 1 ? '1ST FLOOR • AB-2' : (floorNum === 2 ? '2ND FLOOR • AB-2' : '3RD FLOOR • AB-2'));
+    const badgeBg = floorNum === 0 ? 'rgba(120, 53, 15, 0.95)' : (floorNum === 1 ? 'rgba(8, 51, 68, 0.95)' : (floorNum === 2 ? 'rgba(59, 7, 100, 0.95)' : 'rgba(6, 78, 59, 0.95)'));
+    const badgeZ = floorNum === 0 ? 52 : (floorNum === 1 ? 22 : (floorNum === 2 ? -10 : -42));
+    const fBadge = createIconPillSprite(badgeTitle, floorNum === 0 ? 'G' : String(floorNum), accent, 34, 6.2, badgeBg);
     fBadge.position.set(AB2_W / 2 + 22, 2.5, badgeZ);
     g.add(fBadge);
     ab2FloorBadges.set(floorNum, fBadge);
@@ -776,27 +949,27 @@
     return g;
   }
 
-  // Rebuild all 3 vertical staircases + glass Lift shaft + moving cabin spanning F1 <-> F2 <-> F3
+  // Rebuild all 3 vertical staircases + glass Lift shaft + moving cabin spanning F0 <-> F1 <-> F2 <-> F3
   function rebuildAB2VerticalConnectors(gap) {
     if (!ab2ConnectorsGroup) return;
     while (ab2ConnectorsGroup.children.length) ab2ConnectorsGroup.remove(ab2ConnectorsGroup.children[0]);
 
-    const totalH = gap * 2;
+    const totalH = gap * 3;
     const stairMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.45, roughness: 0.35 });
     const glassShaftMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', transparent: true, opacity: 0.16, side: THREE.DoubleSide });
 
-    // 3 aligned staircases spanning F1 -> F2 -> F3 (2 continuous flights per shaft)
+    // 3 aligned staircases spanning F0 -> F1 -> F2 -> F3 (3 continuous switchback flights per shaft)
     [
       { x: 30, z: -71, w: 9, d: 10 },  // North Steps (A)
       { x: -1, z: -17, w: 14, d: 7 },  // Central Steps (B)
       { x: -26, z: 70.5, w: 12, d: 8 } // South Steps (C)
     ].forEach((sc) => {
       const steps = Math.max(8, Math.round(gap / 2.2));
-      for (let flight = 0; flight < 2; flight++) {
+      for (let flight = 0; flight < 3; flight++) {
         const baseY = flight * gap;
         for (let i = 0; i < steps; i++) {
           const t = i / (steps - 1);
-          const prog = flight === 0 ? t : 1 - t; // switchback direction for natural stairwell look
+          const prog = flight % 2 === 0 ? t : 1 - t; // switchback direction for natural stairwell look
           const tread = new THREE.Mesh(new THREE.BoxGeometry(sc.w > sc.d ? 2.2 : sc.w, 0.7, sc.w > sc.d ? sc.d : 2.2), stairMat);
           if (sc.w > sc.d) tread.position.set(sc.x - sc.w / 2 + prog * sc.w, baseY + 0.6 + t * (gap - 0.9), sc.z);
           else tread.position.set(sc.x, baseY + 0.6 + t * (gap - 0.9), sc.z - sc.d / 2 + prog * sc.d);
@@ -807,7 +980,7 @@
       box.position.set(sc.x, totalH / 2, sc.z); ab2ConnectorsGroup.add(box);
     });
 
-    // Sleek Glass Elevator / Lift Shaft extending F1 -> F2 -> F3 + animated moving cabin
+    // Sleek Glass Elevator / Lift Shaft extending F0 -> F1 -> F2 -> F3 + animated moving cabin
     const shaft = new THREE.Mesh(new THREE.BoxGeometry(8.2, totalH, 8.2), glassShaftMat);
     shaft.position.set(13, totalH / 2, -17);
     ab2ConnectorsGroup.add(shaft);
@@ -817,7 +990,7 @@
 
     ab2LiftCabin = new THREE.Mesh(
       new THREE.BoxGeometry(6.6, 3.8, 6.6),
-      new THREE.MeshStandardMaterial({ color: '#0ea5e9', emissive: '#0284c7', emissiveIntensity: 0.8, transparent: true, opacity: 0.75 })
+      new THREE.MeshStandardMaterial({ color: '#0ea5e9', emissive: '#0284c7', emissiveIntensity: 0.8, transparent: true, opacity: 0.78 })
     );
     ab2LiftCabin.position.set(13, totalH * 0.5, -17);
     ab2ConnectorsGroup.add(ab2LiftCabin);
@@ -838,6 +1011,7 @@
     ab2CyberLedMat = new THREE.MeshStandardMaterial({ color: '#34d399', emissive: '#059669', emissiveIntensity: 1.0, roughness: 0.2 });
     ab2CafeGlowMat = new THREE.MeshStandardMaterial({ color: '#fde68a', emissive: '#f59e0b', emissiveIntensity: 0.4, roughness: 0.3 });
     ab2KioskGlowMat = new THREE.MeshStandardMaterial({ color: '#67e8f9', emissive: '#06b6d4', emissiveIntensity: 0.7, roughness: 0.2 });
+    ab2HeatLampMat = new THREE.MeshStandardMaterial({ color: '#fb923c', emissive: '#f59e0b', emissiveIntensity: 0.55, roughness: 0.3 });
 
     const shared = {
       corridorMat: ab2CorridorMat,
@@ -847,6 +1021,7 @@
       cyberLedMat: ab2CyberLedMat,
       cafeGlowMat: ab2CafeGlowMat,
       kioskGlowMat: ab2KioskGlowMat,
+      heatLampMat: ab2HeatLampMat,
       glassMat: new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.12, metalness: 0.35, transparent: true, opacity: 0.32, side: THREE.DoubleSide }),
       steelMat: new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.8, roughness: 0.25 }),
       woodMat: new THREE.MeshStandardMaterial({ color: '#a16207', roughness: 0.65 }),
@@ -854,30 +1029,35 @@
       sofaMat: new THREE.MeshStandardMaterial({ color: '#0f766e', roughness: 0.82 }),
       planterMat: new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.7 }),
       foliageMat: new THREE.MeshStandardMaterial({ color: '#15803d', roughness: 0.8 }),
+      crateMat: new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.85 }),
     };
 
+    ab2Floor0Group = buildAB2Floor(0, AB2_F0_ROOMS, shared);
     ab2Floor1Group = buildAB2Floor(1, AB2_F1_ROOMS, shared);
     ab2Floor2Group = buildAB2Floor(2, AB2_F2_ROOMS, shared);
     ab2Floor3Group = buildAB2Floor(3, AB2_F3_ROOMS, shared);
     ab2ConnectorsGroup = new THREE.Group();
     ab2RouteGroup = new THREE.Group();
+    ab2RouteF0 = new THREE.Group();
     ab2RouteF1 = new THREE.Group();
     ab2RouteF2 = new THREE.Group();
     ab2RouteF3 = new THREE.Group();
     ab2RouteVert = new THREE.Group();
-    ab2RouteGroup.add(ab2RouteF1, ab2RouteF2, ab2RouteF3, ab2RouteVert);
+    ab2RouteGroup.add(ab2RouteF0, ab2RouteF1, ab2RouteF2, ab2RouteF3, ab2RouteVert);
 
-    ab2Group.add(ab2Floor1Group, ab2Floor2Group, ab2Floor3Group, ab2ConnectorsGroup, ab2RouteGroup);
+    ab2Group.add(ab2Floor0Group, ab2Floor1Group, ab2Floor2Group, ab2Floor3Group, ab2ConnectorsGroup, ab2RouteGroup);
 
-    // Warm interior point lights across all 3 floors (synced with Day/Night)
+    // Warm interior point lights across all 4 floors (synced with Day/Night)
     studioWarmLights = [];
     [
+      { x: 0, y: 10, z: 42, c: '#f59e0b' },
+      { x: -37, y: 10, z: -14, c: '#fde68a' },
       { x: -37, y: AB2_STACK_GAP + 10, z: -70, c: '#fbbf24' },
       { x: 2, y: AB2_STACK_GAP + 10, z: -39, c: '#fde68a' },
       { x: 0, y: AB2_STACK_GAP + 10, z: 42, c: '#bae6fd' },
-      { x: 14, y: AB2_STACK_GAP + 10, z: 70, c: '#ec4899' },
-      { x: 14, y: AB2_STACK_GAP * 2 + 10, z: 70, c: '#10b981' },
-      { x: -2, y: AB2_STACK_GAP * 2 + 10, z: -39, c: '#6ee7b7' },
+      { x: 14, y: AB2_STACK_GAP * 2 + 10, z: 70, c: '#ec4899' },
+      { x: 14, y: AB2_STACK_GAP * 3 + 10, z: 70, c: '#10b981' },
+      { x: -2, y: AB2_STACK_GAP * 3 + 10, z: -39, c: '#6ee7b7' },
     ].forEach((l) => {
       const pl = new THREE.PointLight(l.c, 0.45, 62);
       pl.position.set(l.x, l.y, l.z);
@@ -888,7 +1068,7 @@
   }
 
   function clearAB2Route() {
-    [ab2RouteF1, ab2RouteF2, ab2RouteF3, ab2RouteVert].forEach((g) => { while (g && g.children.length) g.remove(g.children[0]); });
+    [ab2RouteF0, ab2RouteF1, ab2RouteF2, ab2RouteF3, ab2RouteVert].forEach((g) => { while (g && g.children.length) g.remove(g.children[0]); });
     ab2AnimCurve = null; ab2Chevrons = []; ab2Beacons = [];
   }
 
@@ -908,8 +1088,9 @@
     clearAB2Route();
     if (!ab2CurrentRoute || ab2CurrentRoute.path.length < 2) { updateAB2Labels(null); return; }
     const path = ab2CurrentRoute.path;
-    const fGroups = { 1: ab2RouteF1, 2: ab2RouteF2, 3: ab2RouteF3 };
+    const fGroups = { 0: ab2RouteF0, 1: ab2RouteF1, 2: ab2RouteF2, 3: ab2RouteF3 };
     const fColors = {
+      0: ['#fbbf24', '#d97706'],
       1: ['#67e8f9', '#06b6d4'],
       2: ['#e879f9', '#a855f7'],
       3: ['#6ee7b7', '#10b981'],
@@ -978,13 +1159,17 @@
 
   function applyAB2FloorView(view, moveCam = true) {
     ab2FloorView = view;
-    if (!ab2Floor1Group || !ab2Floor2Group || !ab2Floor3Group || !ab2ConnectorsGroup) return;
+    if (!ab2Floor0Group || !ab2Floor1Group || !ab2Floor2Group || !ab2Floor3Group || !ab2ConnectorsGroup) return;
     const gap = getAB2FloorGap();
-    const showF1 = true;
+    const showF0 = view === 'all' || view === '0' || view === 'exploded';
+    const showF1 = view === 'all' || view === '1' || view === '2' || view === '3' || view === 'exploded';
     const showF2 = view === 'all' || view === '2' || view === '3' || view === 'exploded';
     const showF3 = view === 'all' || view === '3' || view === 'exploded';
 
+    ab2Floor0Group.visible = showF0;
+    ab2Floor0Group.position.y = getAB2FloorY(0);
     ab2Floor1Group.visible = showF1;
+    ab2Floor1Group.position.y = getAB2FloorY(1);
     ab2Floor2Group.visible = showF2;
     ab2Floor2Group.position.y = getAB2FloorY(2);
     ab2Floor3Group.visible = showF3;
@@ -994,6 +1179,10 @@
     if (view === 'all' || view === 'exploded') rebuildAB2VerticalConnectors(gap);
 
     // Hide lower-floor labels in single-floor focus so you look cleanly through open voids into the Lobby below!
+    AB2_F0_ROOMS.forEach((r) => {
+      const entry = ab2LabelSprites.get(r.id);
+      if (entry) entry.sprite.visible = showF0;
+    });
     AB2_F1_ROOMS.forEach((r) => {
       const entry = ab2LabelSprites.get(r.id);
       if (entry) entry.sprite.visible = view === 'all' || view === '1' || view === 'exploded';
@@ -1013,11 +1202,13 @@
     if (vt3) vt3.visible = view === 'all' || view === '3' || view === 'exploded';
 
     // Show relevant floor badges
-    const fb1 = ab2FloorBadges.get(1), fb2 = ab2FloorBadges.get(2), fb3 = ab2FloorBadges.get(3);
+    const fb0 = ab2FloorBadges.get(0), fb1 = ab2FloorBadges.get(1), fb2 = ab2FloorBadges.get(2), fb3 = ab2FloorBadges.get(3);
+    if (fb0) fb0.visible = showF0;
     if (fb1) fb1.visible = view === 'all' || view === '1' || view === 'exploded';
     if (fb2) fb2.visible = view === 'all' || view === '2' || view === 'exploded';
     if (fb3) fb3.visible = showF3;
 
+    if (ab2RouteF0) ab2RouteF0.visible = showF0;
     if (ab2RouteF1) ab2RouteF1.visible = view === 'all' || view === '1' || view === 'exploded';
     if (ab2RouteF2) ab2RouteF2.visible = view === 'all' || view === '2' || view === 'exploded';
     if (ab2RouteF3) ab2RouteF3.visible = showF3;
@@ -1052,7 +1243,8 @@
       statsEl.classList.remove('hidden');
       const meters = Math.round(res.distance);
       document.getElementById('indoor-stat-dist').textContent = `${meters} m`;
-      document.getElementById('indoor-stat-floors').textContent = res.crossFloor ? `F${AB2_NODES[res.path[0]].floor}→F${AB2_NODES[res.path[res.path.length - 1]].floor}` : `${Math.max(1, Math.round(meters / 65))} min`;
+      const sf = AB2_NODES[res.path[0]].floor, ef = AB2_NODES[res.path[res.path.length - 1]].floor;
+      document.getElementById('indoor-stat-floors').textContent = res.crossFloor ? `${sf === 0 ? 'G' : 'F' + sf}→${ef === 0 ? 'G' : 'F' + ef}` : `${Math.max(1, Math.round(meters / 65))} min`;
       document.getElementById('indoor-stat-steps').textContent = res.connector ? res.connector.split(' ')[0] : (accessibleOnly ? 'Lift OK' : 'Same Flr');
     }
     if (dirsEl) {
@@ -1624,6 +1816,731 @@
   }
 
   // =========================================================================
+  // DINING HALL — 3-FLOOR HOSPITALITY & FOOD-COURT DIORAMA
+  // Floor 0: Student Mess (Main) | Floor 1: Staff & Faculty Mess | Floor 2: Student Mess (Upper)
+  // Outdoor connectors: ['J_DINING_W', 'J_DINING_SW', 'R6_02']
+  // =========================================================================
+  const DH_W = 104;
+  const DH_D = 128;
+  const DH_WALL_H = 5.4;
+  const DH_STACK_GAP = 16;
+  const DH_EXPLODED_GAP = 44;
+  const DINING_OUTDOOR_CONNECTORS = ['J_DINING_W', 'J_DINING_SW', 'R6_02'];
+
+  let dhFloor0Group = null;
+  let dhFloor1Group = null;
+  let dhFloor2Group = null;
+  let dhConnectorsGroup = null;
+  let dhLiftCabin = null;
+  let dhRouteGroup = null;
+  let dhRouteF0 = null;
+  let dhRouteF1 = null;
+  let dhRouteF2 = null;
+  let dhRouteVert = null;
+  let dhFloorView = 'all'; // 'all' | '0' | '1' | '2' | 'exploded'
+  let dhCurrentRoute = null;
+  let dhAnimCurve = null;
+  let dhChevrons = [];
+  let dhBeacons = [];
+  let dhRoomMeshes = [];
+  let dhLabelSprites = new Map();
+  let dhFloorBadges = new Map();
+  let dhWarmLights = [];
+  let dhHeatLampMat = null;
+  let dhPendantMat = null;
+  let dhCoffeeGlowMat = null;
+  let dhCorridorMat = null;
+  let dhStaffFloorMat = null;
+  let dhOrigin = new THREE.Vector3(120, 36, 185);
+
+  const DH_F0_ROOMS = [
+    // South Entrance & Handwash
+    { id: 'dh0_entry',    floor: 0, label: 'Main Entrance',       icon: '🚪', cx: -24,  cz: 50,  w: 38, d: 18, color: '#bae6fd', nightColor: '#133a54', accent: '#06b6d4', type: 'dh_entry' },
+    { id: 'dh0_handwash', floor: 0, label: 'Handwash & Water',    icon: '🚰', cx: 22,   cz: 50,  w: 44, d: 18, color: '#e0f2fe', nightColor: '#16354d', accent: '#38bdf8', type: 'dh_handwash' },
+    // Main Student Dining Zones
+    { id: 'dh0_hall_w',   floor: 0, label: 'Student Mess (W)',    icon: '🍽', cx: -11,  cz: 14,  w: 34, d: 44, color: '#fef3c7', nightColor: '#453214', accent: '#f59e0b', type: 'dh_student_hall' },
+    { id: 'dh0_hall_e',   floor: 0, label: 'Student Mess (E)',    icon: '🍽', cx: 22,   cz: 14,  w: 22, d: 44, color: '#fde68a', nightColor: '#47300d', accent: '#f59e0b', type: 'dh_student_hall' },
+    // Serving Buffet Line & Beverage Bay
+    { id: 'dh0_buffet',   floor: 0, label: 'Food Serving Counter',icon: '🍲', cx: -8,   cz: -23, w: 58, d: 12, color: '#fed7aa', nightColor: '#52260b', accent: '#f97316', type: 'dh_buffet' },
+    { id: 'dh0_beverage', floor: 0, label: 'Water & Juice Bay',   icon: '🥤', cx: 28,   cz: -23, w: 12, d: 12, color: '#cffafe', nightColor: '#143d48', accent: '#06b6d4', type: 'dh_water' },
+    // North Back-of-House
+    { id: 'dh0_kitchen',  floor: 0, label: 'Main Kitchen & Prep', icon: '👨‍🍳', cx: -12, cz: -49, w: 58, d: 22, color: '#cbd5e1', nightColor: '#253142', accent: '#94a3b8', type: 'dh_kitchen' },
+    { id: 'dh0_washbay',  floor: 0, label: 'Plate Return & Wash', icon: '🧽', cx: 32,   cz: -49, w: 26, d: 22, color: '#e2e8f0', nightColor: '#2b394d', accent: '#0ea5e9', type: 'dh_washbay' },
+    // Vertical Connectors
+    { id: 'dh0_steps_w',  floor: 0, label: 'West Steps',          icon: '🪜', cx: -43,  cz: 4,   w: 11, d: 14, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    { id: 'dh0_steps_e',  floor: 0, label: 'East Steps',          icon: '🪜', cx: 43,   cz: 4,   w: 11, d: 14, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    { id: 'dh0_lift',     floor: 0, label: 'Lift (Elevator)',     icon: '🛗', cx: 43,   cz: -14, w: 10, d: 10, color: '#bae6fd', nightColor: '#1e3a5f', accent: '#38bdf8', type: 'lift' },
+  ];
+
+  const DH_F1_ROOMS = [
+    // Cozy Warm Walnut Staff & Faculty Mess
+    { id: 'dh1_dining',     floor: 1, label: 'Staff & Faculty Mess', icon: '☕', cx: -11, cz: 13,  w: 48, d: 46, color: '#d6b394', nightColor: '#422c1b', accent: '#d97706', type: 'dh_staff_hall' },
+    { id: 'dh1_vip',        floor: 1, label: 'VIP / Guest Dining',   icon: '✨', cx: 24,  cz: 16,  w: 22, d: 40, color: '#f5d0fe', nightColor: '#401c45', accent: '#e879f9', type: 'dh_vip' },
+    // Faculty Buffet & Coffee Bar
+    { id: 'dh1_buffet',     floor: 1, label: 'Buffet & Coffee Bar',  icon: '🥐', cx: -8,  cz: -23, w: 58, d: 12, color: '#fde68a', nightColor: '#4a310c', accent: '#eab308', type: 'dh_coffee_buffet' },
+    { id: 'dh1_beverage',   floor: 1, label: 'Tea & Water Station',  icon: '💧', cx: 28,  cz: -23, w: 12, d: 12, color: '#e0f2fe', nightColor: '#15384d', accent: '#38bdf8', type: 'dh_water' },
+    // North Pantry & Staff Restrooms
+    { id: 'dh1_kitchen',    floor: 1, label: 'Faculty Pantry',       icon: '🍳', cx: -12, cz: -49, w: 54, d: 22, color: '#cbd5e1', nightColor: '#253142', accent: '#94a3b8', type: 'dh_kitchen' },
+    { id: 'dh1_restroom_m', floor: 1, label: 'Staff Restroom (M)',   icon: '♂',  cx: 24,  cz: -49, w: 14, d: 18, color: '#cbd5e1', nightColor: '#2a3547', accent: '#60a5fa', type: 'restroom_m' },
+    { id: 'dh1_restroom_f', floor: 1, label: 'Staff Restroom (F)',   icon: '♀',  cx: 39,  cz: -49, w: 14, d: 18, color: '#e2b6c2', nightColor: '#4a2632', accent: '#f472b6', type: 'restroom_f' },
+    // South Handwash & Lounge
+    { id: 'dh1_handwash',   floor: 1, label: 'Staff Handwash',       icon: '🚰', cx: -12, cz: 50,  w: 40, d: 16, color: '#e0f2fe', nightColor: '#16354d', accent: '#38bdf8', type: 'dh_handwash' },
+    { id: 'dh1_lounge',     floor: 1, label: 'Coffee Lounge',        icon: '🛋', cx: 23,  cz: 50,  w: 28, d: 16, color: '#e7e5e4', nightColor: '#36322f', accent: '#f59e0b', type: 'dh_lounge' },
+    // Vertical Connectors
+    { id: 'dh1_steps_w',    floor: 1, label: 'West Steps',           icon: '🪜', cx: -43, cz: 4,   w: 11, d: 14, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    { id: 'dh1_steps_e',    floor: 1, label: 'East Steps',           icon: '🪜', cx: 43,  cz: 4,   w: 11, d: 14, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    { id: 'dh1_lift',       floor: 1, label: 'Lift (Elevator)',      icon: '🛗', cx: 43,  cz: -14, w: 10, d: 10, color: '#bae6fd', nightColor: '#1e3a5f', accent: '#38bdf8', type: 'lift' },
+  ];
+
+  const DH_F2_ROOMS = [
+    // Airy Contemporary Upper Student Mess
+    { id: 'dh2_hall_w',   floor: 2, label: 'Upper Mess (W)',      icon: '🍽', cx: -11, cz: 14,  w: 34, d: 44, color: '#a7f3d0', nightColor: '#0f4736', accent: '#10b981', type: 'dh_student_hall' },
+    { id: 'dh2_hall_e',   floor: 2, label: 'Upper Mess (E)',      icon: '🍽', cx: 22,  cz: 14,  w: 22, d: 44, color: '#99f6e4', nightColor: '#0e4440', accent: '#14b8a6', type: 'dh_student_hall' },
+    // Serving Counter & Beverage
+    { id: 'dh2_buffet',   floor: 2, label: 'Upper Serving Line',  icon: '🍲', cx: -8,  cz: -23, w: 58, d: 12, color: '#fed7aa', nightColor: '#52260b', accent: '#f97316', type: 'dh_buffet' },
+    { id: 'dh2_beverage', floor: 2, label: 'Beverage & Water',    icon: '🥤', cx: 28,  cz: -23, w: 12, d: 12, color: '#cffafe', nightColor: '#143d48', accent: '#06b6d4', type: 'dh_water' },
+    // North Prep & Plate Return
+    { id: 'dh2_prep',     floor: 2, label: 'Upper Prep / Store',  icon: '📦', cx: -12, cz: -49, w: 54, d: 22, color: '#cbd5e1', nightColor: '#253142', accent: '#94a3b8', type: 'dh_kitchen' },
+    { id: 'dh2_washbay',  floor: 2, label: 'Plate Return & Wash', icon: '🧽', cx: 32,  cz: -49, w: 26, d: 22, color: '#e2e8f0', nightColor: '#2b394d', accent: '#0ea5e9', type: 'dh_washbay' },
+    // South Handwash Bay
+    { id: 'dh2_handwash', floor: 2, label: 'Student Handwash',    icon: '🚰', cx: 0,   cz: 50,  w: 58, d: 16, color: '#e0f2fe', nightColor: '#16354d', accent: '#38bdf8', type: 'dh_handwash' },
+    // Vertical Connectors
+    { id: 'dh2_steps_w',  floor: 2, label: 'West Steps',          icon: '🪜', cx: -43, cz: 4,   w: 11, d: 14, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    { id: 'dh2_steps_e',  floor: 2, label: 'East Steps',          icon: '🪜', cx: 43,  cz: 4,   w: 11, d: 14, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    { id: 'dh2_lift',     floor: 2, label: 'Lift (Elevator)',     icon: '🛗', cx: 43,  cz: -14, w: 10, d: 10, color: '#bae6fd', nightColor: '#1e3a5f', accent: '#38bdf8', type: 'lift' },
+  ];
+
+  const DH_ALL_ROOMS = DH_F0_ROOMS.concat(DH_F1_ROOMS, DH_F2_ROOMS);
+
+  const DH_NODES = {
+    // --- FLOOR 0 ---
+    d0_sw: { floor: 0, xz: [-33, 39] }, d0_s_w: { floor: 0, xz: [-11, 39] }, d0_s_c: { floor: 0, xz: [8, 39] }, d0_s_e: { floor: 0, xz: [22, 39] }, d0_se: { floor: 0, xz: [35.5, 39] },
+    d0_w_st: { floor: 0, xz: [-33, 4] }, d0_w_mid: { floor: 0, xz: [-33, -14] }, d0_w_n: { floor: 0, xz: [-33, -34] },
+    d0_c_mid: { floor: 0, xz: [8, 14] }, d0_c_n: { floor: 0, xz: [8, -14] }, d0_n_w: { floor: 0, xz: [-8, -14] }, d0_n_buf: { floor: 0, xz: [-8, -34] }, d0_n_e: { floor: 0, xz: [28, -14] },
+    d0_e_st: { floor: 0, xz: [35.5, 4] }, d0_e_lift: { floor: 0, xz: [35.5, -14] }, d0_e_n: { floor: 0, xz: [35.5, -34] },
+    dh0_entry: { floor: 0, xz: [-24, 50] }, dh0_handwash: { floor: 0, xz: [22, 50] },
+    dh0_hall_w: { floor: 0, xz: [-11, 14] }, dh0_hall_e: { floor: 0, xz: [22, 14] },
+    dh0_buffet: { floor: 0, xz: [-8, -23] }, dh0_beverage: { floor: 0, xz: [28, -23] },
+    dh0_kitchen: { floor: 0, xz: [-12, -49] }, dh0_washbay: { floor: 0, xz: [32, -49] },
+    dh0_steps_w: { floor: 0, xz: [-43, 4] }, dh0_steps_e: { floor: 0, xz: [43, 4] }, dh0_lift: { floor: 0, xz: [43, -14] },
+
+    // --- FLOOR 1 ---
+    d1_sw: { floor: 1, xz: [-33, 39] }, d1_s_w: { floor: 1, xz: [-11, 39] }, d1_s_c: { floor: 1, xz: [8, 39] }, d1_s_e: { floor: 1, xz: [24, 39] }, d1_se: { floor: 1, xz: [35.5, 39] },
+    d1_w_st: { floor: 1, xz: [-33, 4] }, d1_w_mid: { floor: 1, xz: [-33, -14] }, d1_w_n: { floor: 1, xz: [-33, -34] },
+    d1_c_mid: { floor: 1, xz: [8, 13] }, d1_c_n: { floor: 1, xz: [8, -14] }, d1_n_w: { floor: 1, xz: [-8, -14] }, d1_n_buf: { floor: 1, xz: [-8, -34] }, d1_n_e: { floor: 1, xz: [28, -14] },
+    d1_e_st: { floor: 1, xz: [35.5, 4] }, d1_e_lift: { floor: 1, xz: [35.5, -14] }, d1_e_n: { floor: 1, xz: [35.5, -34] }, d1_n_rm: { floor: 1, xz: [24, -34] },
+    dh1_dining: { floor: 1, xz: [-11, 13] }, dh1_vip: { floor: 1, xz: [24, 16] },
+    dh1_buffet: { floor: 1, xz: [-8, -23] }, dh1_beverage: { floor: 1, xz: [28, -23] },
+    dh1_kitchen: { floor: 1, xz: [-12, -49] }, dh1_restroom_m: { floor: 1, xz: [24, -49] }, dh1_restroom_f: { floor: 1, xz: [39, -49] },
+    dh1_handwash: { floor: 1, xz: [-12, 50] }, dh1_lounge: { floor: 1, xz: [23, 50] },
+    dh1_steps_w: { floor: 1, xz: [-43, 4] }, dh1_steps_e: { floor: 1, xz: [43, 4] }, dh1_lift: { floor: 1, xz: [43, -14] },
+
+    // --- FLOOR 2 ---
+    d2_sw: { floor: 2, xz: [-33, 39] }, d2_s_w: { floor: 2, xz: [-11, 39] }, d2_s_c: { floor: 2, xz: [8, 39] }, d2_s_e: { floor: 2, xz: [22, 39] }, d2_se: { floor: 2, xz: [35.5, 39] },
+    d2_w_st: { floor: 2, xz: [-33, 4] }, d2_w_mid: { floor: 2, xz: [-33, -14] }, d2_w_n: { floor: 2, xz: [-33, -34] },
+    d2_c_mid: { floor: 2, xz: [8, 14] }, d2_c_n: { floor: 2, xz: [8, -14] }, d2_n_w: { floor: 2, xz: [-8, -14] }, d2_n_buf: { floor: 2, xz: [-8, -34] }, d2_n_e: { floor: 2, xz: [28, -14] },
+    d2_e_st: { floor: 2, xz: [35.5, 4] }, d2_e_lift: { floor: 2, xz: [35.5, -14] }, d2_e_n: { floor: 2, xz: [35.5, -34] },
+    dh2_hall_w: { floor: 2, xz: [-11, 14] }, dh2_hall_e: { floor: 2, xz: [22, 14] },
+    dh2_buffet: { floor: 2, xz: [-8, -23] }, dh2_beverage: { floor: 2, xz: [28, -23] },
+    dh2_prep: { floor: 2, xz: [-12, -49] }, dh2_washbay: { floor: 2, xz: [32, -49] },
+    dh2_handwash: { floor: 2, xz: [0, 50] },
+    dh2_steps_w: { floor: 2, xz: [-43, 4] }, dh2_steps_e: { floor: 2, xz: [43, 4] }, dh2_lift: { floor: 2, xz: [43, -14] },
+  };
+
+  // [a, b, isStairs?]
+  const DH_EDGES = [
+    // Floor 0 corridors & rooms
+    ['d0_sw','d0_s_w'],['d0_s_w','d0_s_c'],['d0_s_c','d0_s_e'],['d0_s_e','d0_se'],
+    ['d0_sw','d0_w_st'],['d0_w_st','d0_w_mid'],['d0_w_mid','d0_w_n'],
+    ['d0_w_mid','d0_n_w'],['d0_n_w','d0_c_n'],['d0_c_n','d0_n_e'],['d0_n_e','d0_e_lift'],
+    ['d0_s_c','d0_c_mid'],['d0_c_mid','d0_c_n'],
+    ['d0_se','d0_e_st'],['d0_e_st','d0_e_lift'],['d0_e_lift','d0_e_n'],
+    ['d0_w_n','d0_n_buf'],['d0_n_buf','d0_e_n'],
+    ['dh0_entry','d0_sw'],['dh0_entry','d0_s_w'],['dh0_handwash','d0_s_e'],['dh0_handwash','d0_se'],
+    ['dh0_hall_w','d0_s_w'],['dh0_hall_w','d0_c_mid'],['dh0_hall_w','d0_n_w'],['dh0_hall_w','d0_w_st'],
+    ['dh0_hall_e','d0_s_e'],['dh0_hall_e','d0_c_mid'],['dh0_hall_e','d0_n_e'],['dh0_hall_e','d0_e_st'],
+    ['dh0_buffet','d0_n_w'],['dh0_buffet','d0_n_buf'],['dh0_beverage','d0_n_e'],
+    ['dh0_kitchen','d0_n_buf'],['dh0_washbay','d0_e_n'],
+    ['dh0_steps_w','d0_w_st'],['dh0_steps_e','d0_e_st'],['dh0_lift','d0_e_lift'],
+
+    // === 3 VERTICAL CONNECTORS (F0 <-> F1) ===
+    ['dh0_steps_w','dh1_steps_w',true],
+    ['dh0_steps_e','dh1_steps_e',true],
+    ['dh0_lift','dh1_lift',false],
+
+    // Floor 1 corridors & rooms
+    ['d1_sw','d1_s_w'],['d1_s_w','d1_s_c'],['d1_s_c','d1_s_e'],['d1_s_e','d1_se'],
+    ['d1_sw','d1_w_st'],['d1_w_st','d1_w_mid'],['d1_w_mid','d1_w_n'],
+    ['d1_w_mid','d1_n_w'],['d1_n_w','d1_c_n'],['d1_c_n','d1_n_e'],['d1_n_e','d1_e_lift'],
+    ['d1_s_c','d1_c_mid'],['d1_c_mid','d1_c_n'],
+    ['d1_se','d1_e_st'],['d1_e_st','d1_e_lift'],['d1_e_lift','d1_e_n'],
+    ['d1_w_n','d1_n_buf'],['d1_n_buf','d1_n_rm'],['d1_n_rm','d1_e_n'],
+    ['dh1_dining','d1_s_w'],['dh1_dining','d1_c_mid'],['dh1_dining','d1_n_w'],['dh1_dining','d1_w_st'],
+    ['dh1_vip','d1_s_e'],['dh1_vip','d1_c_mid'],['dh1_vip','d1_e_st'],
+    ['dh1_buffet','d1_n_w'],['dh1_buffet','d1_n_buf'],['dh1_beverage','d1_n_e'],
+    ['dh1_kitchen','d1_n_buf'],['dh1_restroom_m','d1_n_rm'],['dh1_restroom_f','d1_e_n'],
+    ['dh1_handwash','d1_s_w'],['dh1_lounge','d1_s_e'],
+    ['dh1_steps_w','d1_w_st'],['dh1_steps_e','d1_e_st'],['dh1_lift','d1_e_lift'],
+
+    // === 3 VERTICAL CONNECTORS (F1 <-> F2) ===
+    ['dh1_steps_w','dh2_steps_w',true],
+    ['dh1_steps_e','dh2_steps_e',true],
+    ['dh1_lift','dh2_lift',false],
+
+    // Floor 2 corridors & rooms
+    ['d2_sw','d2_s_w'],['d2_s_w','d2_s_c'],['d2_s_c','d2_s_e'],['d2_s_e','d2_se'],
+    ['d2_sw','d2_w_st'],['d2_w_st','d2_w_mid'],['d2_w_mid','d2_w_n'],
+    ['d2_w_mid','d2_n_w'],['d2_n_w','d2_c_n'],['d2_c_n','d2_n_e'],['d2_n_e','d2_e_lift'],
+    ['d2_s_c','d2_c_mid'],['d2_c_mid','d2_c_n'],
+    ['d2_se','d2_e_st'],['d2_e_st','d2_e_lift'],['d2_e_lift','d2_e_n'],
+    ['d2_w_n','d2_n_buf'],['d2_n_buf','d2_e_n'],
+    ['dh2_hall_w','d2_s_w'],['dh2_hall_w','d2_c_mid'],['dh2_hall_w','d2_n_w'],['dh2_hall_w','d2_w_st'],
+    ['dh2_hall_e','d2_s_e'],['dh2_hall_e','d2_c_mid'],['dh2_hall_e','d2_n_e'],['dh2_hall_e','d2_e_st'],
+    ['dh2_buffet','d2_n_w'],['dh2_buffet','d2_n_buf'],['dh2_beverage','d2_n_e'],
+    ['dh2_prep','d2_n_buf'],['dh2_washbay','d2_e_n'],
+    ['dh2_handwash','d2_s_w'],['dh2_handwash','d2_s_c'],['dh2_handwash','d2_s_e'],
+    ['dh2_steps_w','d2_w_st'],['dh2_steps_e','d2_e_st'],['dh2_lift','d2_e_lift'],
+  ];
+
+  const DH_ADJ = new Map();
+  Object.keys(DH_NODES).forEach((id) => DH_ADJ.set(id, []));
+  DH_EDGES.forEach(([a, b, isStairs]) => {
+    const na = DH_NODES[a], nb = DH_NODES[b];
+    const dy = na.floor === nb.floor ? 0 : 18;
+    const w = Math.hypot(na.xz[0] - nb.xz[0], dy, na.xz[1] - nb.xz[1]);
+    DH_ADJ.get(a).push({ id: b, w, isStairs: Boolean(isStairs) });
+    DH_ADJ.get(b).push({ id: a, w, isStairs: Boolean(isStairs) });
+  });
+
+  const DH_NAMES = {};
+  DH_ALL_ROOMS.forEach((r) => { DH_NAMES[r.id] = `${r.floor === 0 ? 'G' : 'F' + r.floor} ${r.label}`; });
+
+  function getDHFloorGap() {
+    return dhFloorView === 'exploded' ? DH_EXPLODED_GAP : DH_STACK_GAP;
+  }
+
+  function getDHFloorY(floorNum) {
+    return floorNum * getDHFloorGap();
+  }
+
+  function getDHNodePos(id) {
+    const n = DH_NODES[id];
+    return new THREE.Vector3(n.xz[0], getDHFloorY(n.floor) + 1.5, n.xz[1]);
+  }
+
+  function getDHConnectorName(id) {
+    if (id.includes('lift')) return 'Lift (Elevator)';
+    if (id.includes('steps_w')) return 'West Steps';
+    return 'East Steps';
+  }
+
+  function findDHPath(startId, endId, liftOnly = false) {
+    if (!DH_NODES[startId] || !DH_NODES[endId]) return null;
+    if (startId === endId) return { path: [startId], distance: 0, crossFloor: false, connector: null, transitions: [] };
+    const dist = new Map(), prev = new Map(), visited = new Set(), pq = [{ id: startId, d: 0 }];
+    Object.keys(DH_NODES).forEach((id) => dist.set(id, Infinity));
+    dist.set(startId, 0);
+    while (pq.length > 0) {
+      pq.sort((a, b) => a.d - b.d);
+      const { id: curr } = pq.shift();
+      if (visited.has(curr)) continue;
+      visited.add(curr);
+      if (curr === endId) break;
+      for (const edge of (DH_ADJ.get(curr) || [])) {
+        if (liftOnly && edge.isStairs) continue;
+        if (visited.has(edge.id)) continue;
+        const cand = dist.get(curr) + edge.w;
+        if (cand < dist.get(edge.id)) {
+          dist.set(edge.id, cand);
+          prev.set(edge.id, curr);
+          pq.push({ id: edge.id, d: cand });
+        }
+      }
+    }
+    if (dist.get(endId) === Infinity) return null;
+    const path = [];
+    let c = endId;
+    while (c) { path.unshift(c); c = prev.get(c); }
+    const floorSet = new Set(path.map((i) => DH_NODES[i].floor));
+    const transitions = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i], b = path[i + 1];
+      if (DH_NODES[a].floor !== DH_NODES[b].floor) {
+        transitions.push({ fromFloor: DH_NODES[a].floor, toFloor: DH_NODES[b].floor, connector: getDHConnectorName(a) });
+      }
+    }
+    return { path, distance: dist.get(endId), crossFloor: floorSet.size > 1, connector: transitions.length ? transitions[0].connector : null, transitions };
+  }
+
+  function dhFloorLabel(f) {
+    return f === 0 ? 'Ground Floor (Student Mess)' : (f === 1 ? '1st Floor (Staff Mess)' : '2nd Floor (Upper Student Mess)');
+  }
+
+  function buildDHDirections(res) {
+    const p = res.path;
+    if (p.length < 2) return ['You are already at your destination.'];
+    const out = [`Start at ${DH_NAMES[p[0]] || p[0]}.`];
+    const startF = DH_NODES[p[0]].floor, endF = DH_NODES[p[p.length - 1]].floor;
+    const trans = res.transitions || [];
+    if (res.crossFloor && trans.length) {
+      const grouped = [];
+      trans.forEach((tr) => {
+        const last = grouped[grouped.length - 1];
+        if (last && last.connector === tr.connector && last.toFloor === tr.fromFloor) last.toFloor = tr.toFloor;
+        else grouped.push({ ...tr });
+      });
+      out.push(`Head across the ${dhFloorLabel(startF)} to ${grouped[0].connector}.`);
+      grouped.forEach((g) => {
+        out.push(`Take ${g.connector} ${g.toFloor > g.fromFloor ? 'up' : 'down'} to ${dhFloorLabel(g.toFloor)}.`);
+      });
+      out.push(`Follow the aisle on the ${dhFloorLabel(endF)}.`);
+    } else {
+      out.push(`Walk along the ${dhFloorLabel(startF)} aisle.`);
+    }
+    out.push(`Arrive at ${DH_NAMES[p[p.length - 1]] || p[p.length - 1]}.`);
+    return out;
+  }
+
+  function buildDHFloor(floorNum, rooms, shared) {
+    const g = new THREE.Group();
+    const accent = floorNum === 0 ? '#f59e0b' : (floorNum === 1 ? '#d97706' : '#10b981');
+    const wallCapMat = new THREE.MeshBasicMaterial({ color: '#0f172a' });
+    const darkMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.45, metalness: 0.25 });
+    const slabMat = new THREE.MeshStandardMaterial({ color: floorNum === 1 ? '#291c12' : '#0f172a', roughness: 0.62, metalness: 0.18 });
+    const floorMat = floorNum === 1 ? shared.staffFloorMat : shared.corridorMat;
+
+    // Slab & crisp floor surface
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(DH_W + 2, 1.4, DH_D + 2), slabMat);
+    slab.position.set(0, -0.7, 0); slab.receiveShadow = true; g.add(slab);
+    const surf = new THREE.Mesh(new THREE.PlaneGeometry(DH_W, DH_D), floorMat);
+    surf.rotation.x = -Math.PI / 2; surf.position.set(0, 0.08, 0); g.add(surf);
+    const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(DH_W + 2.2, 1.48, DH_D + 2.2)), new THREE.LineBasicMaterial({ color: accent, transparent: true, opacity: 0.85 }));
+    rim.position.set(0, -0.7, 0); g.add(rim);
+
+    const addWall = (px, pz, sx, sz, h = DH_WALL_H, mat = shared.wallMat) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, h, sz), mat);
+      m.position.set(px, h / 2, pz); g.add(m);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.08, 0.26, sz + 0.08), wallCapMat);
+      cap.position.set(px, h + 0.12, pz); g.add(cap);
+    };
+    const addGlass = (px, pz, sx, sz, h = 4.2) => {
+      const gp = new THREE.Mesh(new THREE.BoxGeometry(sx, h, sz), shared.glassMat);
+      gp.position.set(px, h / 2, pz); g.add(gp);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.12, 0.22, sz + 0.12), shared.steelMat);
+      rail.position.set(px, h + 0.05, pz); g.add(rail);
+    };
+
+    // Perimeter walls: airy glass window walls/balcony railings on Upper Floor 2; crisp walls below
+    if (floorNum === 2) {
+      addWall(0, -DH_D / 2, DH_W, 0.8);
+      addGlass(0, DH_D / 2, DH_W - 2, 0.4, 3.6);
+      addGlass(-DH_W / 2, 0, 0.4, DH_D - 2, 3.6);
+      addGlass(DH_W / 2, 0, 0.4, DH_D - 2, 3.6);
+    } else {
+      addWall(0, -DH_D / 2, DH_W, 0.8);
+      addWall(floorNum === 0 ? 18 : 0, DH_D / 2, floorNum === 0 ? DH_W - 36 : DH_W, 0.8);
+      addWall(-DH_W / 2, 0, 0.8, DH_D);
+      addWall(DH_W / 2, 0, 0.8, DH_D);
+    }
+
+    const tables = [], benches = [], chairs = [], steelProps = [], trays = [], pendants = [], pots = [], leaves = [], sofas = [];
+
+    rooms.forEach((r) => {
+      const mat = new THREE.MeshStandardMaterial({
+        color: isNightMode ? r.nightColor : r.color,
+        roughness: r.type === 'dh_staff_hall' || r.type === 'dh_vip' ? 0.48 : 0.62,
+        metalness: r.type === 'dh_kitchen' ? 0.22 : 0.06,
+      });
+      const tile = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.d), mat);
+      tile.rotation.x = -Math.PI / 2; tile.position.set(r.cx, 0.16, r.cz);
+      tile.userData = { room: r, dayColor: r.color, nightColor: r.nightColor, baseMat: mat };
+      g.add(tile);
+      dhRoomMeshes.push(tile);
+
+      const border = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w, 0.08, r.d)),
+        new THREE.LineBasicMaterial({ color: r.accent, transparent: true, opacity: 0.55 })
+      );
+      border.position.set(r.cx, 0.2, r.cz); g.add(border);
+
+      const hw = r.w / 2, hd = r.d / 2, t = 0.7;
+
+      if (r.type === 'dh_student_hall') {
+        const cols = r.w > 28 ? [-9, 9] : [0];
+        const rows = [-15, -6, 3, 12, 21];
+        cols.forEach((dx) => {
+          rows.forEach((dz) => {
+            tables.push({ x: r.cx + dx, y: 1.05, z: r.cz + dz, sx: r.w > 28 ? 11.5 : 13.5, sy: 0.32, sz: 2.8 });
+            benches.push({ x: r.cx + dx, y: 0.58, z: r.cz + dz - 2.15, sx: r.w > 28 ? 10.8 : 12.8, sy: 0.48, sz: 1.0 });
+            benches.push({ x: r.cx + dx, y: 0.58, z: r.cz + dz + 2.15, sx: r.w > 28 ? 10.8 : 12.8, sy: 0.48, sz: 1.0 });
+          });
+          // Overhead warm pendant lamps
+          [-10, 8].forEach((pz) => pendants.push({ x: r.cx + dx, y: 4.8, z: r.cz + pz, sx: 1.4, sy: 0.45, sz: 1.4 }));
+        });
+      } else if (r.type === 'dh_staff_hall') {
+        // Upscale 4-seater square/round dining tables with cushioned chairs & indoor plants
+        [-15, 0, 15].forEach((dx) => {
+          [-14, -1, 12].forEach((dz) => {
+            tables.push({ x: r.cx + dx, y: 1.08, z: r.cz + dz, sx: 4.2, sy: 0.3, sz: 4.2 });
+            [[-2.5, 0], [2.5, 0], [0, -2.5], [0, 2.5]].forEach(([cx, cz]) => {
+              chairs.push({ x: r.cx + dx + cx, y: 0.72, z: r.cz + dz + cz, sx: 1.25, sy: 1.1, sz: 1.25 });
+            });
+          });
+          pendants.push({ x: r.cx + dx, y: 5.0, z: r.cz - 4, sx: 1.6, sy: 0.55, sz: 1.6 });
+          pendants.push({ x: r.cx + dx, y: 5.0, z: r.cz + 10, sx: 1.6, sy: 0.55, sz: 1.6 });
+        });
+        [[-21, -20], [21, -20], [-21, 20], [21, 20]].forEach(([px, pz]) => {
+          pots.push({ x: r.cx + px, y: 0.95, z: r.cz + pz, sx: 2.0, sy: 1.7, sz: 2.0 });
+          leaves.push({ x: r.cx + px, y: 2.8, z: r.cz + pz, sx: 2.2, sy: 2.5, sz: 2.2 });
+        });
+      } else if (r.type === 'dh_vip') {
+        // Semi-private frosted-glass VIP / Guest Dining Nook
+        addGlass(r.cx - hw, r.cz - 6, 0.38, 22, 4.3);
+        addGlass(r.cx, r.cz - hd, r.w, 0.38, 4.3);
+        tables.push({ x: r.cx, y: 1.12, z: r.cz, sx: 7.5, sy: 0.35, sz: 20.0 });
+        [-7, -2.5, 2.5, 7].forEach((dz) => {
+          chairs.push({ x: r.cx - 5.2, y: 0.75, z: r.cz + dz, sx: 1.4, sy: 1.2, sz: 1.4 });
+          chairs.push({ x: r.cx + 5.2, y: 0.75, z: r.cz + dz, sx: 1.4, sy: 1.2, sz: 1.4 });
+        });
+        pendants.push({ x: r.cx, y: 5.1, z: r.cz - 5, sx: 1.9, sy: 0.6, sz: 1.9 });
+        pendants.push({ x: r.cx, y: 5.1, z: r.cz + 5, sx: 1.9, sy: 0.6, sz: 1.9 });
+        [[-8, -16], [8, -16], [-8, 16], [8, 16]].forEach(([px, pz]) => {
+          pots.push({ x: r.cx + px, y: 0.95, z: r.cz + pz, sx: 1.9, sy: 1.7, sz: 1.9 });
+          leaves.push({ x: r.cx + px, y: 2.7, z: r.cz + pz, sx: 2.1, sy: 2.3, sz: 2.1 });
+        });
+      } else if (r.type === 'dh_buffet' || r.type === 'dh_coffee_buffet') {
+        const isCoffee = r.type === 'dh_coffee_buffet';
+        // Long serving counter with glowing warm heat-lamp strip + stainless chafing trays + queue rail
+        const counter = new THREE.Mesh(
+          new THREE.BoxGeometry(r.w - 8, 2.3, 3.8),
+          isCoffee ? shared.marbleMat : shared.heatLampMat
+        );
+        counter.position.set(r.cx, 1.15, r.cz - 1.2); g.add(counter);
+        const lampBar = new THREE.Mesh(new THREE.BoxGeometry(r.w - 10, 0.45, 0.9), isCoffee ? shared.coffeeGlowMat : shared.heatLampMat);
+        lampBar.position.set(r.cx, 4.4, r.cz - 1.2); g.add(lampBar);
+        for (let tx = -20; tx <= 20; tx += 5) {
+          trays.push({ x: r.cx + tx, y: 2.55, z: r.cz - 1.2, sx: 3.1, sy: 0.55, sz: 2.2 });
+        }
+        if (isCoffee) {
+          const espresso = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.2, 2.4), darkMat);
+          espresso.position.set(r.cx + r.w / 2 - 8, 3.1, r.cz - 1.2); g.add(espresso);
+        }
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(r.w - 6, 0.18, 0.18), shared.steelMat);
+        rail.position.set(r.cx, 1.9, r.cz + 3.4); g.add(rail);
+      } else if (r.type === 'dh_kitchen') {
+        addWall(r.cx, r.cz + hd, r.w - 12, t);
+        [-16, 0, 16].forEach((dx) => {
+          steelProps.push({ x: r.cx + dx, y: 1.25, z: r.cz - 3.5, sx: 11.5, sy: 2.2, sz: 3.6 });
+          steelProps.push({ x: r.cx + dx, y: 1.25, z: r.cz + 4.5, sx: 11.5, sy: 2.2, sz: 2.6 });
+        });
+      } else if (r.type === 'dh_washbay') {
+        addWall(r.cx - hw, r.cz, t, r.d);
+        steelProps.push({ x: r.cx + 2, y: 1.15, z: r.cz + 5.5, sx: 18, sy: 2.0, sz: 2.8 });
+        steelProps.push({ x: r.cx + 2, y: 1.9, z: r.cz - 4.5, sx: 16, sy: 3.4, sz: 3.0 });
+      } else if (r.type === 'dh_handwash') {
+        addWall(r.cx, r.cz + hd, r.w - 8, t);
+        const count = Math.max(4, Math.floor((r.w - 8) / 7));
+        for (let i = 0; i < count; i++) {
+          const sx = r.cx - hw + 6 + i * ((r.w - 12) / Math.max(1, count - 1));
+          steelProps.push({ x: sx, y: 1.2, z: r.cz + 3.5, sx: 3.2, sy: 2.0, sz: 2.2 });
+        }
+        steelProps.push({ x: r.cx + hw - 4.0, y: 1.65, z: r.cz - 2.5, sx: 2.6, sy: 3.0, sz: 2.2 });
+      } else if (r.type === 'dh_water') {
+        [-2.8, 2.8].forEach((dx) => steelProps.push({ x: r.cx + dx, y: 1.55, z: r.cz - 2.0, sx: 2.2, sy: 2.9, sz: 2.2 }));
+      } else if (r.type === 'dh_entry') {
+        const welcomeMat = new THREE.Mesh(new THREE.PlaneGeometry(18, 8), new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.85 }));
+        welcomeMat.rotation.x = -Math.PI / 2; welcomeMat.position.set(r.cx, 0.21, r.cz + 3.2); g.add(welcomeMat);
+        const menuBoard = new THREE.Mesh(new THREE.BoxGeometry(10, 3.2, 0.5), darkMat);
+        menuBoard.position.set(r.cx + 10, 2.3, r.cz - 3.5); g.add(menuBoard);
+        const menuGlow = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.2), shared.coffeeGlowMat);
+        menuGlow.position.set(r.cx + 10, 2.4, r.cz - 3.2); g.add(menuGlow);
+      } else if (r.type === 'dh_lounge') {
+        [[-6.5, 0], [6.5, 0]].forEach(([dx, dz]) => sofas.push({ x: r.cx + dx, y: 0.78, z: r.cz + dz + 2.5, sx: 7.2, sy: 1.3, sz: 2.6 }));
+        tables.push({ x: r.cx, y: 0.75, z: r.cz - 2.2, sx: 6.5, sy: 0.35, sz: 3.2 });
+        pots.push({ x: r.cx - 11, y: 0.9, z: r.cz - 5, sx: 1.9, sy: 1.6, sz: 1.9 });
+        leaves.push({ x: r.cx - 11, y: 2.7, z: r.cz - 5, sx: 2.1, sy: 2.3, sz: 2.1 });
+      } else if (r.type === 'restroom_m' || r.type === 'restroom_f') {
+        addWall(r.cx, r.cz - hd, r.w, t); addWall(r.cx - hw, r.cz, t, r.d);
+        [-4, 0, 4].forEach((dx) => addWall(r.cx + dx, r.cz - 3, 0.3, 5.2, 3.2));
+      } else if (r.type === 'lift') {
+        const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w - 0.5, 5.2, r.d - 0.5)), new THREE.LineBasicMaterial({ color: '#38bdf8' }));
+        frame.position.set(r.cx, 2.6, r.cz); g.add(frame);
+      }
+
+      const lw = r.w >= 32 ? 21 : 15.5;
+      const sp = createIconPillSprite(r.label, r.icon, r.accent, lw, 3.8, floorNum === 1 ? 'rgba(41, 28, 18, 0.92)' : undefined);
+      sp.position.set(r.cx, 6.2, r.cz);
+      g.add(sp);
+      dhLabelSprites.set(r.id, { sprite: sp, baseW: lw, baseH: 3.8 });
+    });
+
+    addInstanced(g, new THREE.BoxGeometry(1, 1, 1), floorNum === 1 ? shared.walnutMat : shared.woodMat, tables);
+    addInstanced(g, new THREE.BoxGeometry(1, 1, 1), shared.benchMat, benches);
+    addInstanced(g, new THREE.BoxGeometry(1, 1, 1), floorNum === 1 ? shared.cushionMat : shared.chairMat, chairs);
+    addInstanced(g, new THREE.BoxGeometry(1, 1, 1), shared.steelMat, steelProps);
+    addInstanced(g, new THREE.BoxGeometry(1, 1, 1), shared.trayMat, trays);
+    addInstanced(g, new THREE.SphereGeometry(0.65, 10, 10), shared.pendantMat, pendants);
+    addInstanced(g, new THREE.CylinderGeometry(0.55, 0.42, 1, 8), shared.planterMat, pots);
+    addInstanced(g, new THREE.DodecahedronGeometry(0.65, 1), shared.foliageMat, leaves);
+    addInstanced(g, new THREE.BoxGeometry(1, 1, 1), shared.sofaMat, sofas);
+
+    const badgeTitle = floorNum === 0 ? 'GROUND • STUDENT MESS' : (floorNum === 1 ? '1ST • STAFF & FACULTY' : '2ND • UPPER STUDENT');
+    const badgeBg = floorNum === 0 ? 'rgba(120, 53, 15, 0.95)' : (floorNum === 1 ? 'rgba(88, 28, 135, 0.95)' : 'rgba(6, 78, 59, 0.95)');
+    const badgeZ = floorNum === 0 ? 32 : (floorNum === 1 ? 0 : -32);
+    const fBadge = createIconPillSprite(badgeTitle, floorNum === 0 ? 'G' : String(floorNum), accent, 38, 6.2, badgeBg);
+    fBadge.position.set(DH_W / 2 + 24, 2.5, badgeZ);
+    g.add(fBadge);
+    dhFloorBadges.set(floorNum, fBadge);
+
+    return g;
+  }
+
+  function rebuildDHVerticalConnectors(gap) {
+    if (!dhConnectorsGroup) return;
+    while (dhConnectorsGroup.children.length) dhConnectorsGroup.remove(dhConnectorsGroup.children[0]);
+    const totalH = gap * 2;
+    const stairMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.45, roughness: 0.35 });
+    const railMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.85, roughness: 0.22 });
+    const glassShaftMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', transparent: true, opacity: 0.16, side: THREE.DoubleSide });
+
+    // West & East dual-flight staircases with metallic handrails spanning F0 -> F1 -> F2
+    [{ x: -43, z: 4, w: 9, d: 12 }, { x: 43, z: 4, w: 9, d: 12 }].forEach((sc) => {
+      const steps = Math.max(8, Math.round(gap / 2.2));
+      for (let flight = 0; flight < 2; flight++) {
+        const baseY = flight * gap;
+        for (let i = 0; i < steps; i++) {
+          const t = i / (steps - 1);
+          const prog = flight === 0 ? t : 1 - t;
+          const tread = new THREE.Mesh(new THREE.BoxGeometry(sc.w, 0.7, 2.2), stairMat);
+          tread.position.set(sc.x, baseY + 0.6 + t * (gap - 0.9), sc.z - sc.d / 2 + prog * sc.d);
+          dhConnectorsGroup.add(tread);
+        }
+      }
+      // Metallic side handrails
+      [-sc.w / 2 - 0.1, sc.w / 2 + 0.1].forEach((ox) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, totalH, 0.22), railMat);
+        post.position.set(sc.x + ox, totalH / 2, sc.z);
+        dhConnectorsGroup.add(post);
+      });
+      const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sc.w + 1, totalH, sc.d + 1)), new THREE.LineBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.4 }));
+      box.position.set(sc.x, totalH / 2, sc.z); dhConnectorsGroup.add(box);
+    });
+
+    // Sleek Glass Elevator shaft + glowing cabin spanning F0 -> F1 -> F2
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(9.0, totalH, 9.0), glassShaftMat);
+    shaft.position.set(43, totalH / 2, -14); dhConnectorsGroup.add(shaft);
+    const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(9.2, totalH, 9.2)), new THREE.LineBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.7 }));
+    rim.position.set(43, totalH / 2, -14); dhConnectorsGroup.add(rim);
+
+    dhLiftCabin = new THREE.Mesh(
+      new THREE.BoxGeometry(7.2, 3.9, 7.2),
+      new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#d97706', emissiveIntensity: 0.85, transparent: true, opacity: 0.8 })
+    );
+    dhLiftCabin.position.set(43, totalH * 0.5, -14);
+    dhConnectorsGroup.add(dhLiftCabin);
+  }
+
+  function buildDiningScene() {
+    dhGroup = new THREE.Group();
+    dhGroup.name = 'DiningHall_3Floor_Diorama';
+    dhRoomMeshes = [];
+    dhLabelSprites.clear();
+    dhFloorBadges.clear();
+
+    dhCorridorMat = new THREE.MeshStandardMaterial({ map: createTerrazzoTexture(), color: '#f4efe6', roughness: 0.52 });
+    dhStaffFloorMat = new THREE.MeshStandardMaterial({ color: '#b48a64', roughness: 0.48, metalness: 0.08 });
+    dhHeatLampMat = new THREE.MeshStandardMaterial({ color: '#fb923c', emissive: '#f59e0b', emissiveIntensity: 0.65, roughness: 0.25 });
+    dhPendantMat = new THREE.MeshStandardMaterial({ color: '#fef3c7', emissive: '#f59e0b', emissiveIntensity: 0.9, roughness: 0.2 });
+    dhCoffeeGlowMat = new THREE.MeshStandardMaterial({ color: '#fde68a', emissive: '#d97706', emissiveIntensity: 0.75, roughness: 0.2 });
+
+    const shared = {
+      corridorMat: dhCorridorMat,
+      staffFloorMat: dhStaffFloorMat,
+      heatLampMat: dhHeatLampMat,
+      pendantMat: dhPendantMat,
+      coffeeGlowMat: dhCoffeeGlowMat,
+      wallMat: new THREE.MeshStandardMaterial({ color: '#fafaf9', roughness: 0.48 }),
+      marbleMat: new THREE.MeshStandardMaterial({ color: '#f5f5f4', roughness: 0.22, metalness: 0.12 }),
+      glassMat: new THREE.MeshStandardMaterial({ color: '#bae6fd', roughness: 0.1, metalness: 0.35, transparent: true, opacity: 0.3, side: THREE.DoubleSide }),
+      steelMat: new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.85, roughness: 0.22 }),
+      trayMat: new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.9, roughness: 0.18 }),
+      woodMat: new THREE.MeshStandardMaterial({ color: '#b45309', roughness: 0.58 }),
+      walnutMat: new THREE.MeshStandardMaterial({ color: '#5c3a21', roughness: 0.45 }),
+      benchMat: new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.65 }),
+      chairMat: new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.7 }),
+      cushionMat: new THREE.MeshStandardMaterial({ color: '#7c2d12', roughness: 0.75 }),
+      sofaMat: new THREE.MeshStandardMaterial({ color: '#0f766e', roughness: 0.82 }),
+      planterMat: new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.7 }),
+      foliageMat: new THREE.MeshStandardMaterial({ color: '#15803d', roughness: 0.8 }),
+    };
+
+    dhFloor0Group = buildDHFloor(0, DH_F0_ROOMS, shared);
+    dhFloor1Group = buildDHFloor(1, DH_F1_ROOMS, shared);
+    dhFloor2Group = buildDHFloor(2, DH_F2_ROOMS, shared);
+    dhConnectorsGroup = new THREE.Group();
+    dhRouteGroup = new THREE.Group();
+    dhRouteF0 = new THREE.Group();
+    dhRouteF1 = new THREE.Group();
+    dhRouteF2 = new THREE.Group();
+    dhRouteVert = new THREE.Group();
+    dhRouteGroup.add(dhRouteF0, dhRouteF1, dhRouteF2, dhRouteVert);
+    dhGroup.add(dhFloor0Group, dhFloor1Group, dhFloor2Group, dhConnectorsGroup, dhRouteGroup);
+
+    // Warm golden hospitality lighting across all 3 floors (cozy bright glow in Night Mode!)
+    dhWarmLights = [];
+    [
+      { x: -8, y: 10, z: -23, c: '#fb923c' },
+      { x: 0,  y: 11, z: 14,  c: '#fde68a' },
+      { x: -11, y: DH_STACK_GAP + 10, z: 13, c: '#f59e0b' },
+      { x: 24,  y: DH_STACK_GAP + 10, z: 16, c: '#e879f9' },
+      { x: -8,  y: DH_STACK_GAP * 2 + 10, z: -23, c: '#fb923c' },
+      { x: 4,   y: DH_STACK_GAP * 2 + 11, z: 14,  c: '#34d399' },
+    ].forEach((l) => {
+      const pl = new THREE.PointLight(l.c, 0.55, 68);
+      pl.position.set(l.x, l.y, l.z);
+      dhGroup.add(pl); dhWarmLights.push(pl);
+    });
+
+    indoorRoot.add(dhGroup);
+  }
+
+  function clearDHRoute() {
+    [dhRouteF0, dhRouteF1, dhRouteF2, dhRouteVert].forEach((g) => { while (g && g.children.length) g.remove(g.children[0]); });
+    dhAnimCurve = null; dhChevrons = []; dhBeacons = [];
+  }
+
+  function updateDHLabels(res) {
+    const s = res && res.path.length ? res.path[0] : null;
+    const e = res && res.path.length ? res.path[res.path.length - 1] : null;
+    const onPath = new Set(res ? res.path : []);
+    dhLabelSprites.forEach(({ sprite, baseW, baseH }, id) => {
+      if (!res || !res.path.length) { sprite.material.opacity = 0.94; sprite.scale.set(baseW, baseH, 1); return; }
+      if (id === s || id === e) { sprite.material.opacity = 1.0; sprite.scale.set(baseW * 1.18, baseH * 1.18, 1); sprite.renderOrder = 40; }
+      else if (onPath.has(id)) { sprite.material.opacity = 0.92; sprite.scale.set(baseW, baseH, 1); sprite.renderOrder = 34; }
+      else { sprite.material.opacity = 0.34; sprite.scale.set(baseW * 0.88, baseH * 0.88, 1); sprite.renderOrder = 22; }
+    });
+  }
+
+  function renderDHRouteMeshes() {
+    clearDHRoute();
+    if (!dhCurrentRoute || dhCurrentRoute.path.length < 2) { updateDHLabels(null); return; }
+    const path = dhCurrentRoute.path;
+    const fGroups = { 0: dhRouteF0, 1: dhRouteF1, 2: dhRouteF2 };
+    const fColors = { 0: ['#fbbf24', '#d97706'], 1: ['#e879f9', '#a855f7'], 2: ['#6ee7b7', '#10b981'] };
+
+    const drawTube = (grp, pts, coreHex, haloHex) => {
+      if (!grp || pts.length < 2) return;
+      const c = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.04);
+      const segs = Math.max(24, pts.length * 14);
+      const h = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 1.55, 8, false), new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.32, depthTest: false }));
+      const m = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 0.72, 8, false), new THREE.MeshBasicMaterial({ color: coreHex, depthTest: false }));
+      h.renderOrder = 14; m.renderOrder = 16; grp.add(h, m);
+    };
+
+    const fullPts = [];
+    let runFloor = DH_NODES[path[0]].floor, runPts = [];
+    for (let i = 0; i < path.length; i++) {
+      const id = path[i], next = path[i + 1], f = DH_NODES[id].floor, p = getDHNodePos(id);
+      fullPts.push(p.clone());
+      if (f !== runFloor) { drawTube(fGroups[runFloor], runPts, fColors[runFloor][0], fColors[runFloor][1]); runFloor = f; runPts = [p.clone()]; }
+      else runPts.push(p.clone());
+      if (next && DH_NODES[next].floor !== f) {
+        const np = getDHNodePos(next), mid = p.clone().lerp(np, 0.5);
+        drawTube(dhRouteVert, [p.clone(), mid, np.clone()], '#fde047', '#f59e0b');
+        fullPts.push(mid);
+      }
+    }
+    drawTube(fGroups[runFloor], runPts, fColors[runFloor][0], fColors[runFloor][1]);
+
+    const addBeacon = (grp, pos, col, rCol) => {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 3.8, 8), new THREE.MeshBasicMaterial({ color: rCol, depthTest: false }));
+      stem.position.set(pos.x, pos.y + 1.9, pos.z);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(1.9, 16, 16), new THREE.MeshBasicMaterial({ color: col, depthTest: false }));
+      orb.position.set(pos.x, pos.y + 4.3, pos.z);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.3, 24), new THREE.MeshBasicMaterial({ color: rCol, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthTest: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(pos.x, pos.y - 0.5, pos.z);
+      stem.renderOrder = 18; orb.renderOrder = 22; ring.renderOrder = 17;
+      grp.add(stem, orb, ring); dhBeacons.push({ orb, ring, baseY: pos.y + 4.3 });
+    };
+    addBeacon(fGroups[DH_NODES[path[0]].floor], getDHNodePos(path[0]), '#10b981', '#6ee7b7');
+    addBeacon(fGroups[DH_NODES[path[path.length - 1]].floor], getDHNodePos(path[path.length - 1]), '#ef4444', '#fda4af');
+
+    dhAnimCurve = new THREE.CatmullRomCurve3(fullPts, false, 'catmullrom', 0.04);
+    const target = dhCurrentRoute.crossFloor ? dhRouteVert : fGroups[DH_NODES[path[0]].floor];
+    const chevCount = dhCurrentRoute.crossFloor ? 6 : 4;
+    for (let k = 0; k < chevCount; k++) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.25, 3.0, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }));
+      cone.rotation.x = Math.PI / 2;
+      const h = new THREE.Group(); h.add(cone); h.renderOrder = 26; h.userData.phase = k / chevCount;
+      target.add(h); dhChevrons.push(h);
+    }
+    updateDHLabels(dhCurrentRoute);
+  }
+
+  function applyDHFloorView(view, moveCam = true) {
+    dhFloorView = view;
+    if (!dhFloor0Group || !dhFloor1Group || !dhFloor2Group || !dhConnectorsGroup) return;
+    const gap = getDHFloorGap();
+    const showF0 = view === 'all' || view === '0' || view === 'exploded';
+    const showF1 = view === 'all' || view === '1' || view === 'exploded';
+    const showF2 = view === 'all' || view === '2' || view === 'exploded';
+
+    dhFloor0Group.visible = showF0; dhFloor0Group.position.y = getDHFloorY(0);
+    dhFloor1Group.visible = showF1; dhFloor1Group.position.y = getDHFloorY(1);
+    dhFloor2Group.visible = showF2; dhFloor2Group.position.y = getDHFloorY(2);
+    dhConnectorsGroup.visible = view === 'all' || view === 'exploded';
+    if (view === 'all' || view === 'exploded') rebuildDHVerticalConnectors(gap);
+
+    DH_F0_ROOMS.forEach((r) => { const e = dhLabelSprites.get(r.id); if (e) e.sprite.visible = showF0; });
+    DH_F1_ROOMS.forEach((r) => { const e = dhLabelSprites.get(r.id); if (e) e.sprite.visible = showF1; });
+    DH_F2_ROOMS.forEach((r) => { const e = dhLabelSprites.get(r.id); if (e) e.sprite.visible = showF2; });
+
+    [0, 1, 2].forEach((f) => { const b = dhFloorBadges.get(f); if (b) b.visible = (f === 0 ? showF0 : (f === 1 ? showF1 : showF2)); });
+    if (dhRouteF0) dhRouteF0.visible = showF0;
+    if (dhRouteF1) dhRouteF1.visible = showF1;
+    if (dhRouteF2) dhRouteF2.visible = showF2;
+    if (dhRouteVert) dhRouteVert.visible = view === 'all' || view === 'exploded';
+
+    if (dhCurrentRoute) renderDHRouteMeshes();
+
+    document.querySelectorAll('.dh-floor-btn').forEach((btn) => {
+      btn.className = btn.dataset.dhfloor === view
+        ? 'dh-floor-btn py-1.5 px-1 rounded-lg text-[9.5px] font-bold bg-amber-400 text-slate-950 whitespace-nowrap transition'
+        : 'dh-floor-btn py-1.5 px-1 rounded-lg text-[9.5px] font-semibold bg-slate-800/95 text-slate-100 border border-white/15 hover:bg-slate-700 whitespace-nowrap transition';
+    });
+
+    if (moveCam && window.isIndoorMode && currentBuildingKey === 'dining') frameCamera('dining');
+  }
+
+  function computeDHRoute() {
+    const startSel = document.getElementById('indoor-start');
+    const endSel = document.getElementById('indoor-end');
+    const statsEl = document.getElementById('indoor-stats');
+    const dirsEl = document.getElementById('indoor-directions');
+    if (!startSel || !endSel) return;
+
+    const res = findDHPath(startSel.value, endSel.value, accessibleOnly);
+    if (!res) { showToast('No route available with current setting.'); return; }
+    dhCurrentRoute = res;
+
+    if (res.crossFloor) applyDHFloorView(dhFloorView === 'exploded' ? 'exploded' : 'all', true);
+    else applyDHFloorView(String(DH_NODES[res.path[0]].floor), true);
+
+    if (statsEl) {
+      statsEl.classList.remove('hidden');
+      const meters = Math.round(res.distance);
+      document.getElementById('indoor-stat-dist').textContent = `${meters} m`;
+      const sf = DH_NODES[res.path[0]].floor, ef = DH_NODES[res.path[res.path.length - 1]].floor;
+      document.getElementById('indoor-stat-floors').textContent = res.crossFloor ? `${sf === 0 ? 'G' : 'F' + sf}→${ef === 0 ? 'G' : 'F' + ef}` : `${Math.max(1, Math.round(meters / 65))} min`;
+      document.getElementById('indoor-stat-steps').textContent = res.connector ? res.connector.split(' ')[0] : (accessibleOnly ? 'Lift OK' : 'Same Flr');
+    }
+    if (dirsEl) {
+      dirsEl.innerHTML = buildDHDirections(res).map((s, i) => `<div class="flex gap-1.5"><span class="text-amber-400 font-bold">${i + 1}.</span><span>${s}</span></div>`).join('');
+      dirsEl.classList.remove('hidden');
+    }
+  }
+
+  // =========================================================================
   // SCENE, CAMERA, LIGHTING SYNC, ENTER / EXIT & INTERACTION
   // =========================================================================
   function ensureIndoorScene() {
@@ -1635,6 +2552,7 @@
     indoorRoot.add(studioHemi, studioDir);
     buildAB2Scene();
     buildAB1Scene();
+    buildDiningScene();
     scene.add(indoorRoot);
   }
 
@@ -1644,11 +2562,20 @@
     startSel.innerHTML = ''; endSel.innerHTML = '';
     if (key === 'ab2') {
       AB2_ALL_ROOMS.forEach((r) => {
-        const opt = `<option value="${r.id}">F${r.floor} • ${r.icon} ${r.label}</option>`;
+        const tag = r.floor === 0 ? 'G' : `F${r.floor}`;
+        const opt = `<option value="${r.id}">${tag} • ${r.icon} ${r.label}</option>`;
         startSel.insertAdjacentHTML('beforeend', opt); endSel.insertAdjacentHTML('beforeend', opt);
       });
-      startSel.value = 'sccoops';
+      startSel.value = 'f0_lobby';
       endSel.value = 'f3_cyber_lab';
+    } else if (key === 'dining') {
+      DH_ALL_ROOMS.forEach((r) => {
+        const tag = r.floor === 0 ? 'G' : `F${r.floor}`;
+        const opt = `<option value="${r.id}">${tag} • ${r.icon} ${r.label}</option>`;
+        startSel.insertAdjacentHTML('beforeend', opt); endSel.insertAdjacentHTML('beforeend', opt);
+      });
+      startSel.value = 'dh0_entry';
+      endSel.value = 'dh1_vip';
     } else {
       AB1_ROOMS.forEach((r) => {
         const opt = `<option value="${r.id}">${r.icon} ${r.label}</option>`;
@@ -1660,20 +2587,28 @@
   }
 
   function frameCamera(key) {
-    const origin = key === 'ab2' ? ab2Origin : ab1Origin;
+    const origin = key === 'ab2' ? ab2Origin : (key === 'dining' ? dhOrigin : ab1Origin);
     const isDesktop = window.innerWidth >= 900;
     const shiftX = isDesktop ? -22 : 0;
     if (key === 'ab2') {
       const isExp = ab2FloorView === 'exploded';
       const fy = isExp
-        ? AB2_EXPLODED_GAP
-        : (ab2FloorView === 'all'
-          ? AB2_STACK_GAP
-          : (ab2FloorView === '3' ? AB2_STACK_GAP * 2 : (ab2FloorView === '2' ? AB2_STACK_GAP : 2)));
+        ? AB2_EXPLODED_GAP * 1.4
+        : (ab2FloorView === 'all' ? AB2_STACK_GAP * 1.4 : Number(ab2FloorView) * AB2_STACK_GAP + 2);
       const target = new THREE.Vector3(origin.x + shiftX, origin.y + fy, origin.z + 2);
       const off = isExp
-        ? new THREE.Vector3(95, 172, 238)
-        : (ab2FloorView === 'all' ? new THREE.Vector3(72, 146, 178) : new THREE.Vector3(30, 146, 114));
+        ? new THREE.Vector3(115, 200, 265)
+        : (ab2FloorView === 'all' ? new THREE.Vector3(82, 165, 198) : new THREE.Vector3(30, 146, 114));
+      camAnimTarget = target; camAnimPos = target.clone().add(off);
+    } else if (key === 'dining') {
+      const isExp = dhFloorView === 'exploded';
+      const fy = isExp
+        ? DH_EXPLODED_GAP
+        : (dhFloorView === 'all' ? DH_STACK_GAP : Number(dhFloorView) * DH_STACK_GAP + 2);
+      const target = new THREE.Vector3(origin.x + shiftX, origin.y + fy, origin.z + 2);
+      const off = isExp
+        ? new THREE.Vector3(92, 160, 224)
+        : (dhFloorView === 'all' ? new THREE.Vector3(68, 134, 162) : new THREE.Vector3(26, 132, 108));
       camAnimTarget = target; camAnimPos = target.clone().add(off);
     } else {
       const target = new THREE.Vector3(origin.x + shiftX, origin.y + 2, origin.z + 2);
@@ -1687,6 +2622,7 @@
       scene.background = new THREE.Color('#060b16');
       if (studioHemi) studioHemi.intensity = 0.52; if (studioDir) studioDir.intensity = 0.35;
       studioWarmLights.forEach((l) => { l.intensity = 1.9; });
+      dhWarmLights.forEach((l) => { l.intensity = 2.2; });
       if (ab1FishTankLight) ab1FishTankLight.intensity = 2.4;
       if (ab1SkylightLight) ab1SkylightLight.intensity = 1.1;
       if (ab1AquaGlowMat) ab1AquaGlowMat.emissiveIntensity = 1.8;
@@ -1697,12 +2633,20 @@
       if (ab2CyberLedMat) ab2CyberLedMat.emissiveIntensity = 2.8;
       if (ab2CafeGlowMat) ab2CafeGlowMat.emissiveIntensity = 1.8;
       if (ab2KioskGlowMat) ab2KioskGlowMat.emissiveIntensity = 2.0;
+      if (ab2HeatLampMat) ab2HeatLampMat.emissiveIntensity = 1.8;
       if (ab2CorridorMat) ab2CorridorMat.color.set('#334155');
       ab2RoomMeshes.forEach((m) => m.userData.baseMat.color.set(m.userData.nightColor));
+      if (dhHeatLampMat) dhHeatLampMat.emissiveIntensity = 2.0;
+      if (dhPendantMat) dhPendantMat.emissiveIntensity = 2.5;
+      if (dhCoffeeGlowMat) dhCoffeeGlowMat.emissiveIntensity = 2.2;
+      if (dhCorridorMat) dhCorridorMat.color.set('#334155');
+      if (dhStaffFloorMat) dhStaffFloorMat.color.set('#4a3423');
+      dhRoomMeshes.forEach((m) => m.userData.baseMat.color.set(m.userData.nightColor));
     } else {
       scene.background = new THREE.Color('#131c2e');
       if (studioHemi) studioHemi.intensity = 1.25; if (studioDir) studioDir.intensity = 0.95;
       studioWarmLights.forEach((l) => { l.intensity = 0.45; });
+      dhWarmLights.forEach((l) => { l.intensity = 0.55; });
       if (ab1FishTankLight) ab1FishTankLight.intensity = 1.0;
       if (ab1SkylightLight) ab1SkylightLight.intensity = 0.55;
       if (ab1AquaGlowMat) ab1AquaGlowMat.emissiveIntensity = 0.85;
@@ -1713,19 +2657,27 @@
       if (ab2CyberLedMat) ab2CyberLedMat.emissiveIntensity = 0.95;
       if (ab2CafeGlowMat) ab2CafeGlowMat.emissiveIntensity = 0.35;
       if (ab2KioskGlowMat) ab2KioskGlowMat.emissiveIntensity = 0.7;
+      if (ab2HeatLampMat) ab2HeatLampMat.emissiveIntensity = 0.55;
       if (ab2CorridorMat) ab2CorridorMat.color.set('#f1ede6');
       ab2RoomMeshes.forEach((m) => m.userData.baseMat.color.set(m.userData.dayColor));
+      if (dhHeatLampMat) dhHeatLampMat.emissiveIntensity = 0.65;
+      if (dhPendantMat) dhPendantMat.emissiveIntensity = 0.9;
+      if (dhCoffeeGlowMat) dhCoffeeGlowMat.emissiveIntensity = 0.75;
+      if (dhCorridorMat) dhCorridorMat.color.set('#f4efe6');
+      if (dhStaffFloorMat) dhStaffFloorMat.color.set('#b48a64');
+      dhRoomMeshes.forEach((m) => m.userData.baseMat.color.set(m.userData.dayColor));
     }
   }
 
   function computeIndoorRoute() {
     if (currentBuildingKey === 'ab2') computeAB2Route();
+    else if (currentBuildingKey === 'dining') computeDHRoute();
     else computeAB1Route();
   }
 
   function enterIndoorMode(buildingKey = 'ab2') {
     ensureIndoorScene();
-    currentBuildingKey = buildingKey === 'ab1' ? 'ab1' : 'ab2';
+    currentBuildingKey = buildingKey === 'ab1' ? 'ab1' : (buildingKey === 'dining' ? 'dining' : 'ab2');
     if (typeof stopRouteWalk === 'function') stopRouteWalk();
 
     if (!window.isIndoorMode) {
@@ -1746,17 +2698,29 @@
     showPins = false; pinContainer.style.display = 'none';
     if (typeof closeBuildingInfo === 'function') closeBuildingInfo();
 
-    indoorRoot.position.copy(currentBuildingKey === 'ab2' ? ab2Origin : ab1Origin);
+    indoorRoot.position.copy(currentBuildingKey === 'ab2' ? ab2Origin : (currentBuildingKey === 'dining' ? dhOrigin : ab1Origin));
     indoorRoot.visible = true;
     ab2Group.visible = currentBuildingKey === 'ab2';
     ab1Group.visible = currentBuildingKey === 'ab1';
+    if (dhGroup) dhGroup.visible = currentBuildingKey === 'dining';
     scene.fog = null; ambientLight.intensity = 0.3; sunLight.intensity = 0.25;
     syncIndoorLighting();
 
     const titleEl = document.getElementById('indoor-title'), subEl = document.getElementById('indoor-subtitle');
-    if (titleEl) titleEl.textContent = currentBuildingKey === 'ab2' ? 'Academic Block - 2' : 'Academic Block - 1';
-    if (subEl) subEl.textContent = currentBuildingKey === 'ab2' ? '1ST, 2ND & 3RD FLOOR • TRIPLE-HEIGHT VOIDS' : 'Ground Floor • Courtyard, Aquarium & TT';
+    if (titleEl) {
+      titleEl.textContent = currentBuildingKey === 'ab2'
+        ? 'Academic Block - 2'
+        : (currentBuildingKey === 'dining' ? 'Dining Hall' : 'Academic Block - 1');
+    }
+    if (subEl) {
+      subEl.textContent = currentBuildingKey === 'ab2'
+        ? 'GROUND, 1ST, 2ND & 3RD FLOOR • OPEN VOIDS'
+        : (currentBuildingKey === 'dining'
+          ? '3 FLOORS • STUDENT & STAFF MESS • LIFT'
+          : 'Ground Floor • Courtyard, Aquarium & TT');
+    }
     document.getElementById('ab2-floor-switcher')?.classList.toggle('hidden', currentBuildingKey !== 'ab2');
+    document.getElementById('dining-floor-switcher')?.classList.toggle('hidden', currentBuildingKey !== 'dining');
     document.getElementById('indoor-floor-switcher')?.classList.add('hidden');
     document.getElementById('indoor-accessible-row')?.classList.remove('hidden');
     document.getElementById('indoor-directions')?.classList.remove('hidden');
@@ -1767,9 +2731,11 @@
 
     // Update quick building switcher highlight
     document.querySelectorAll('.indoor-bldg-btn').forEach((b) => {
-      b.className = b.dataset.bldg === currentBuildingKey
-        ? 'indoor-bldg-btn flex-1 py-1 rounded-lg text-[10px] font-bold bg-cyan-500 text-slate-950 transition'
-        : 'indoor-bldg-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-slate-800/95 text-slate-100 border border-white/15 hover:bg-slate-700 transition';
+      const isAct = b.dataset.bldg === currentBuildingKey;
+      const actColor = currentBuildingKey === 'dining' ? 'bg-amber-400 text-slate-950' : 'bg-cyan-500 text-slate-950';
+      b.className = isAct
+        ? `indoor-bldg-btn flex-1 py-1 rounded-lg text-[10px] font-bold ${actColor} whitespace-nowrap transition`
+        : 'indoor-bldg-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-slate-800/95 text-slate-100 border border-white/15 hover:bg-slate-700 whitespace-nowrap transition';
     });
 
     populateDropdownsFor(currentBuildingKey);
@@ -1777,7 +2743,11 @@
     frameCamera(currentBuildingKey);
     setIndoorMinimized(isIndoorMobile());
     updateIndoorSheetSummary();
-    showToast(currentBuildingKey === 'ab2' ? 'Academic Block - 2 • Multi-Floor View' : 'Academic Block - 1 • Ground Floor Diorama');
+    showToast(
+      currentBuildingKey === 'ab2'
+        ? 'Academic Block - 2 • 4-Floor View'
+        : (currentBuildingKey === 'dining' ? 'Dining Hall • 3-Floor Mess Complex' : 'Academic Block - 1 • Ground Floor Diorama')
+    );
   }
 
   function exitIndoorMode() {
@@ -1802,8 +2772,8 @@
 
   function updateIndoorNav(elapsedSec) {
     if (!window.isIndoorMode) return;
-    const curve = currentBuildingKey === 'ab2' ? ab2AnimCurve : ab1AnimCurve;
-    const chevrons = currentBuildingKey === 'ab2' ? ab2Chevrons : ab1Chevrons;
+    const curve = currentBuildingKey === 'ab2' ? ab2AnimCurve : (currentBuildingKey === 'dining' ? dhAnimCurve : ab1AnimCurve);
+    const chevrons = currentBuildingKey === 'ab2' ? ab2Chevrons : (currentBuildingKey === 'dining' ? dhChevrons : ab1Chevrons);
     if (curve && chevrons.length) {
       chevrons.forEach((h) => {
         const t = (elapsedSec * 0.13 + h.userData.phase) % 1;
@@ -1811,15 +2781,20 @@
         h.position.copy(p); if (p.distanceToSquared(look) > 1e-6) h.lookAt(look);
       });
     }
-    const beacons = currentBuildingKey === 'ab2' ? ab2Beacons : ab1Beacons;
+    const beacons = currentBuildingKey === 'ab2' ? ab2Beacons : (currentBuildingKey === 'dining' ? dhBeacons : ab1Beacons);
     if (beacons.length) {
       const pulse = 1 + Math.sin(elapsedSec * 3.8) * 0.2, bounce = Math.sin(elapsedSec * 4.2) * 0.4;
       beacons.forEach((b) => { b.ring.scale.set(pulse, pulse, 1); b.orb.position.y = b.baseY + bounce; });
     }
-    // Animated Lift cabin traveling smoothly F1 <-> F2 <-> F3 in AB-2
+    // Animated Lift cabin traveling smoothly F0 <-> F1 <-> F2 <-> F3 in AB-2
     if (currentBuildingKey === 'ab2' && ab2LiftCabin && ab2ConnectorsGroup.visible) {
-      const totalH = getAB2FloorGap() * 2;
-      ab2LiftCabin.position.y = 2.2 + ((Math.sin(elapsedSec * 0.55) * 0.5 + 0.5) * Math.max(2, totalH - 4.4));
+      const totalH = getAB2FloorGap() * 3;
+      ab2LiftCabin.position.y = 2.2 + ((Math.sin(elapsedSec * 0.48) * 0.5 + 0.5) * Math.max(2, totalH - 4.4));
+    }
+    // Animated Lift cabin traveling smoothly F0 <-> F1 <-> F2 in Dining Hall
+    if (currentBuildingKey === 'dining' && dhLiftCabin && dhConnectorsGroup && dhConnectorsGroup.visible) {
+      const totalH = getDHFloorGap() * 2;
+      dhLiftCabin.position.y = 2.2 + ((Math.sin(elapsedSec * 0.55) * 0.5 + 0.5) * Math.max(2, totalH - 4.4));
     }
     // Gently swimming 3D fish inside AB-1 Aquarium!
     if (currentBuildingKey === 'ab1' && ab1FishList.length) {
@@ -1838,9 +2813,18 @@
     if (currentBuildingKey === 'ab2') {
       return ab2RoomMeshes.filter((m) => {
         const f = m.userData.room.floor;
+        if (f === 0) return ab2Floor0Group.visible;
         if (f === 1) return ab2Floor1Group.visible;
         if (f === 2) return ab2Floor2Group.visible;
         return ab2Floor3Group.visible;
+      });
+    }
+    if (currentBuildingKey === 'dining') {
+      return dhRoomMeshes.filter((m) => {
+        const f = m.userData.room.floor;
+        if (f === 0) return dhFloor0Group.visible;
+        if (f === 1) return dhFloor1Group.visible;
+        return dhFloor2Group.visible;
       });
     }
     return ab1RoomMeshes;
@@ -1867,8 +2851,8 @@
     clickedRoom = hits[0].object.userData.room;
     const bar = document.getElementById('indoor-click-bar'), nm = document.getElementById('indoor-click-name');
     if (bar && nm) {
-      nm.textContent = currentBuildingKey === 'ab2'
-        ? `F${clickedRoom.floor} • ${clickedRoom.icon} ${clickedRoom.label}`
+      nm.textContent = currentBuildingKey === 'ab2' || currentBuildingKey === 'dining'
+        ? `${clickedRoom.floor === 0 ? 'G' : 'F' + clickedRoom.floor} • ${clickedRoom.icon} ${clickedRoom.label}`
         : `${clickedRoom.icon} ${clickedRoom.label}`;
       bar.classList.remove('hidden');
     }
@@ -1880,6 +2864,14 @@
 
   function getActiveFloorTag() {
     if (currentBuildingKey === 'ab1') return 'GF';
+    if (currentBuildingKey === 'dining') {
+      if (dhFloorView === '0') return 'G (Student)';
+      if (dhFloorView === '1') return 'F1 (Staff)';
+      if (dhFloorView === '2') return 'F2 (Student)';
+      if (dhFloorView === 'exploded') return 'Exploded';
+      return 'All Floors';
+    }
+    if (ab2FloorView === '0') return 'Ground';
     if (ab2FloorView === '1') return 'F1';
     if (ab2FloorView === '2') return 'F2';
     if (ab2FloorView === '3') return 'F3';
@@ -1890,7 +2882,7 @@
   function updateIndoorSheetSummary() {
     const minTextEl = document.getElementById('indoor-min-text');
     if (!minTextEl) return;
-    const bLabel = currentBuildingKey === 'ab2' ? 'AB-2' : 'AB-1';
+    const bLabel = currentBuildingKey === 'ab2' ? 'AB-2' : (currentBuildingKey === 'dining' ? 'Dining' : 'AB-1');
     const floorTag = getActiveFloorTag();
     const dist = document.getElementById('indoor-stat-dist')?.textContent || '';
     const statsVisible = !document.getElementById('indoor-stats')?.classList.contains('hidden');
@@ -1939,6 +2931,7 @@
     document.getElementById('indoor-set-end')?.addEventListener('click', () => { if (clickedRoom && endSel) { endSel.value = clickedRoom.id; computeIndoorRoute(); updateIndoorSheetSummary(); } });
     document.querySelectorAll('.indoor-bldg-btn').forEach((b) => b.addEventListener('click', () => enterIndoorMode(b.dataset.bldg)));
     document.querySelectorAll('.ab2-floor-btn').forEach((b) => b.addEventListener('click', () => { applyAB2FloorView(b.dataset.ab2floor, true); updateIndoorSheetSummary(); }));
+    document.querySelectorAll('.dh-floor-btn').forEach((b) => b.addEventListener('click', () => { applyDHFloorView(b.dataset.dhfloor, true); updateIndoorSheetSummary(); }));
     document.querySelectorAll('.indoor-floor-btn').forEach((b) => b.addEventListener('click', () => setIndoorFloor(b.dataset.floor, true)));
     document.getElementById('btn-indoor-exit-bottom')?.addEventListener('click', exitIndoorMode);
     window.addEventListener('pointermove', onPointerMove);
@@ -1953,19 +2946,28 @@
   window.exitIndoorMode = exitIndoorMode;
   window.setIndoorFloor = setIndoorFloor;
   window.applyAB2FloorView = applyAB2FloorView;
+  window.applyDHFloorView = applyDHFloorView;
   window.computeIndoorRoute = computeIndoorRoute;
   window.updateIndoorNav = updateIndoorNav;
   window.syncIndoorLighting = syncIndoorLighting;
   window.findAB2Path = findAB2Path;
+  window.findDHPath = findDHPath;
   window.findIndoorPath = findAB1Path;
   window.AB1_ROOMS = AB1_ROOMS;
   window.AB1_NODES = AB1_NODES;
   window.AB1_EDGES = AB1_EDGES;
   window.AB1_OUTDOOR_CONNECTORS = AB1_OUTDOOR_CONNECTORS;
+  window.AB2_F0_ROOMS = AB2_F0_ROOMS;
   window.AB2_F1_ROOMS = AB2_F1_ROOMS;
   window.AB2_F2_ROOMS = AB2_F2_ROOMS;
   window.AB2_F3_ROOMS = AB2_F3_ROOMS;
   window.AB2_NODES = AB2_NODES;
   window.AB2_EDGES = AB2_EDGES;
   window.AB2_OUTDOOR_CONNECTORS = AB2_OUTDOOR_CONNECTORS;
+  window.DH_F0_ROOMS = DH_F0_ROOMS;
+  window.DH_F1_ROOMS = DH_F1_ROOMS;
+  window.DH_F2_ROOMS = DH_F2_ROOMS;
+  window.DH_NODES = DH_NODES;
+  window.DH_EDGES = DH_EDGES;
+  window.DINING_OUTDOOR_CONNECTORS = DINING_OUTDOOR_CONNECTORS;
 })();

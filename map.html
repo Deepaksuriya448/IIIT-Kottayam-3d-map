@@ -108,6 +108,7 @@
       <button id="btn-reset" title="Reset View (R)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition">Reset View</button>
       <button id="btn-indoor-ab2" title="Open Academic Block -2 Indoor Diorama" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/25 hover:bg-cyan-500 text-cyan-200 hover:text-slate-950 border border-cyan-400/45 transition">Indoor View (AB-2)</button>
       <button id="btn-indoor-top" title="Open Academic Block - 1 Indoor View" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500 text-indigo-200 hover:text-white border border-indigo-400/35 transition">AB-1</button>
+      <button id="btn-indoor-dining" title="Open Dining Hall 3-Floor Indoor View" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-slate-950 border border-amber-400/40 transition">Dining Hall</button>
       <label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg">
         Load .GLB
         <input id="glb-input" type="file" accept=".glb,.gltf" class="hidden" />
@@ -268,7 +269,7 @@
 
     <div id="indoor-desktop-header" class="flex items-center justify-between gap-2">
       <div>
-        <div id="indoor-subtitle" class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">1st, 2nd &amp; 3rd Floor &bull; Triple-Height Voids</div>
+        <div id="indoor-subtitle" class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">Ground, 1st, 2nd &amp; 3rd Floor &bull; Open Voids</div>
         <div id="indoor-title" class="text-sm font-bold text-white leading-tight">Academic Block - 2</div>
       </div>
       <button
@@ -281,23 +282,39 @@
 
     <div id="indoor-sheet-body">
 
-    <!-- Quick Indoor Building Switcher (AB-1 / AB-2) -->
+    <!-- Quick Indoor Building Switcher (AB-1 / AB-2 / Dining Hall) -->
     <div class="mt-2.5 flex gap-1.5">
       <button type="button" data-bldg="ab1" class="indoor-bldg-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">AB-1</button>
       <button type="button" data-bldg="ab2" class="indoor-bldg-btn flex-1 py-1 rounded-lg text-[10px] font-bold bg-cyan-500 text-slate-950 transition">AB-2</button>
+      <button type="button" data-bldg="dining" class="indoor-bldg-btn flex-1 py-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">Dining Hall</button>
     </div>
 
-    <!-- AB-2 Multi-Floor Switcher HUD (All Floors / Exploded / 1st / 2nd / 3rd) -->
+    <!-- AB-2 Multi-Floor Switcher HUD (All Floors / Exploded / Ground / 1st / 2nd / 3rd) -->
     <div id="ab2-floor-switcher" class="mt-3">
       <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">Floor View</div>
       <div class="grid grid-cols-2 gap-1.5">
         <button type="button" data-ab2floor="all" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-bold bg-cyan-500 text-slate-950 whitespace-nowrap transition">All Floors (3D)</button>
         <button type="button" data-ab2floor="exploded" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">Exploded View</button>
       </div>
+      <div class="grid grid-cols-4 gap-1.5 mt-1.5">
+        <button type="button" data-ab2floor="0" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">Ground</button>
+        <button type="button" data-ab2floor="1" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">1st</button>
+        <button type="button" data-ab2floor="2" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">2nd</button>
+        <button type="button" data-ab2floor="3" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">3rd</button>
+      </div>
+    </div>
+
+    <!-- Dining Hall 3-Floor Switcher HUD (All Floors / Exploded / Ground Student / 1st Staff / 2nd Student) -->
+    <div id="dining-floor-switcher" class="hidden mt-3">
+      <div class="text-[10px] uppercase tracking-wider text-amber-300/90 mb-1.5">Dining Floor View</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" data-dhfloor="all" class="dh-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-bold bg-amber-400 text-slate-950 whitespace-nowrap transition">All Floors (3D)</button>
+        <button type="button" data-dhfloor="exploded" class="dh-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">Exploded View</button>
+      </div>
       <div class="grid grid-cols-3 gap-1.5 mt-1.5">
-        <button type="button" data-ab2floor="1" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">1st Floor</button>
-        <button type="button" data-ab2floor="2" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">2nd Floor</button>
-        <button type="button" data-ab2floor="3" class="ab2-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">3rd Floor</button>
+        <button type="button" data-dhfloor="0" class="dh-floor-btn py-1.5 px-1 rounded-lg text-[9.5px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">Ground (Student)</button>
+        <button type="button" data-dhfloor="1" class="dh-floor-btn py-1.5 px-1 rounded-lg text-[9.5px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">1st (Staff)</button>
+        <button type="button" data-dhfloor="2" class="dh-floor-btn py-1.5 px-1 rounded-lg text-[9.5px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">2nd (Student)</button>
       </div>
     </div>
 
@@ -420,9 +437,9 @@
   <script src="js/buildings-info.js"></script>
   <script src="js/campus.js"></script>
   <script src="js/dijkstra.js"></script>
-  <script src="js/ui.js?v=8"></script>
-  <script src="js/events.js?v=8"></script>
-  <script src="js/indoor-nav.js?v=9"></script>
+  <script src="js/ui.js?v=10"></script>
+  <script src="js/events.js?v=10"></script>
+  <script src="js/indoor-nav.js?v=10"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
