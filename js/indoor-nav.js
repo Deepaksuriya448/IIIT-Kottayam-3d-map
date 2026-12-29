@@ -218,76 +218,77 @@
   // =========================================================================
   const AB2_NODES = {
     // --- FLOOR 0 (GROUND FLOOR: Mess, Staff Rooms, Admin Offices, Stores, Main Entry) ---
-    f0_c_nw: { floor: 0, xz: [-23.5, -60] }, f0_c_n_adm1: { floor: 0, xz: [-14.5, -60] }, f0_c_n_adm2: { floor: 0, xz: [11, -60] }, f0_c_n_st: { floor: 0, xz: [23.5, -60] }, f0_c_ne: { floor: 0, xz: [23.5, -55] },
-    f0_c_w_st1: { floor: 0, xz: [-23.5, -46] }, f0_c_w_mw1: { floor: 0, xz: [-23.5, -36] }, f0_c_w_st2: { floor: 0, xz: [-23.5, -29] }, f0_c_w_c1: { floor: 0, xz: [-23.5, -11] },
-    f0_c_w_mw2: { floor: 0, xz: [-23.5, -6] }, f0_c_w_lob: { floor: 0, xz: [-23.5, 10] }, f0_c_w_mw3: { floor: 0, xz: [-23.5, 18] }, f0_c_w_c2: { floor: 0, xz: [-23.5, 29] },
-    f0_c_w_hw: { floor: 0, xz: [-23.5, 35] }, f0_c_w_srv: { floor: 0, xz: [-23.5, 42] }, f0_c_w_dd: { floor: 0, xz: [-23.5, 53] }, f0_c_sw: { floor: 0, xz: [-23.5, 58] },
-    f0_c_e_st1: { floor: 0, xz: [23.5, -46] }, f0_c_e_mnt: { floor: 0, xz: [23.5, -36] }, f0_c_e_st2: { floor: 0, xz: [23.5, -29] }, f0_c_e_c1: { floor: 0, xz: [23.5, -11] },
-    f0_c_e_wat: { floor: 0, xz: [23.5, 2] }, f0_c_e_lob: { floor: 0, xz: [23.5, 10] }, f0_c_e_grl: { floor: 0, xz: [23.5, 15] },
-    f0_c_e_c2: { floor: 0, xz: [23.5, 29] }, f0_c_e_anx1: { floor: 0, xz: [23.5, 34] }, f0_c_e_srv: { floor: 0, xz: [23.5, 42] }, f0_c_e_anx2: { floor: 0, xz: [23.5, 49] }, f0_c_se: { floor: 0, xz: [23.5, 58] },
-    f0_c_mid1_c: { floor: 0, xz: [-1, -11] }, f0_c_mid1_l: { floor: 0, xz: [13, -11] }, f0_c_mid2_c: { floor: 0, xz: [0, 29] },
-    f0_c_s_exit: { floor: 0, xz: [-38, 58] }, f0_c_s_st: { floor: 0, xz: [-26, 58] }, f0_c_s_mw: { floor: 0, xz: [-4, 58] }, f0_c_s_srv: { floor: 0, xz: [0, 58] }, f0_c_s_me: { floor: 0, xz: [30, 58] },
-    // Ground Floor room nodes
-    f0_store_nw: { floor: 0, xz: [-37, -69] }, f0_admin1: { floor: 0, xz: [-14.5, -70] }, f0_admin2: { floor: 0, xz: [11, -70] },
-    f0_steps_n: { floor: 0, xz: [30, -70] }, f0_exit_n: { floor: 0, xz: [40.5, -60] },
-    f0_mess_w: { floor: 0, xz: [-37, -14] }, f0_handwash: { floor: 0, xz: [-37, 35] }, f0_dishdrop: { floor: 0, xz: [-37, 53] },
-    f0_staff_g1: { floor: 0, xz: [0, -46] }, f0_staff_g2: { floor: 0, xz: [0, -29] },
-    f0_steps_c: { floor: 0, xz: [-1, -17] }, f0_lift: { floor: 0, xz: [13, -17] },
-    f0_lobby: { floor: 0, xz: [0, 10] }, f0_serving: { floor: 0, xz: [0, 42] },
-    f0_maint: { floor: 0, xz: [37, -36] }, f0_boys_wc: { floor: 0, xz: [37, -11] }, f0_water: { floor: 0, xz: [37, 2] }, f0_girls_wc: { floor: 0, xz: [37, 15] }, f0_mess_e: { floor: 0, xz: [37, 41] },
-    f0_exit_s: { floor: 0, xz: [-40, 70] }, f0_steps_s: { floor: 0, xz: [-26, 70] }, f0_mess_s: { floor: 0, xz: [14, 70] },
+    // Floor 0 corridor nodes sit strictly in open walkways (south corridor moved to Z=62.5 to clear Dish-Drop!)
+    f0_c_nw: { floor: 0, xz: [-23.5, -60], isTransit: true }, f0_c_n_adm1: { floor: 0, xz: [-14.5, -60], isTransit: true }, f0_c_n_adm2: { floor: 0, xz: [11, -60], isTransit: true }, f0_c_n_st: { floor: 0, xz: [23.5, -60], isTransit: true }, f0_c_ne: { floor: 0, xz: [23.5, -55], isTransit: true },
+    f0_c_w_st1: { floor: 0, xz: [-23.5, -46], isTransit: true }, f0_c_w_mw1: { floor: 0, xz: [-23.5, -36], isTransit: true }, f0_c_w_st2: { floor: 0, xz: [-23.5, -29], isTransit: true }, f0_c_w_c1: { floor: 0, xz: [-23.5, -11], isTransit: true },
+    f0_c_w_mw2: { floor: 0, xz: [-23.5, -6], isTransit: true }, f0_c_w_lob: { floor: 0, xz: [-23.5, 10], isTransit: true }, f0_c_w_mw3: { floor: 0, xz: [-23.5, 18], isTransit: true }, f0_c_w_c2: { floor: 0, xz: [-23.5, 29], isTransit: true },
+    f0_c_w_hw: { floor: 0, xz: [-23.5, 35], isTransit: true }, f0_c_w_srv: { floor: 0, xz: [-23.5, 42], isTransit: true }, f0_c_w_dd: { floor: 0, xz: [-23.5, 53], isTransit: true }, f0_c_sw: { floor: 0, xz: [-23.5, 62.5], isTransit: true },
+    f0_c_e_st1: { floor: 0, xz: [23.5, -46], isTransit: true }, f0_c_e_mnt: { floor: 0, xz: [23.5, -36], isTransit: true }, f0_c_e_st2: { floor: 0, xz: [23.5, -29], isTransit: true }, f0_c_e_c1: { floor: 0, xz: [23.5, -11], isTransit: true },
+    f0_c_e_wat: { floor: 0, xz: [23.5, 2], isTransit: true }, f0_c_e_lob: { floor: 0, xz: [23.5, 10], isTransit: true }, f0_c_e_grl: { floor: 0, xz: [23.5, 15], isTransit: true },
+    f0_c_e_c2: { floor: 0, xz: [23.5, 29], isTransit: true }, f0_c_e_anx1: { floor: 0, xz: [23.5, 34], isTransit: true }, f0_c_e_srv: { floor: 0, xz: [23.5, 42], isTransit: true }, f0_c_e_anx2: { floor: 0, xz: [23.5, 49], isTransit: true }, f0_c_se: { floor: 0, xz: [23.5, 62.5], isTransit: true },
+    f0_c_mid1_c: { floor: 0, xz: [-1, -11], isTransit: true }, f0_c_mid1_l: { floor: 0, xz: [13, -11], isTransit: true }, f0_c_mid2_c: { floor: 0, xz: [0, 29], isTransit: true },
+    f0_c_s_exit: { floor: 0, xz: [-40, 62.5], isTransit: true }, f0_c_s_st: { floor: 0, xz: [-26, 62.5], isTransit: true }, f0_c_s_mw: { floor: 0, xz: [-4, 62.5], isTransit: true }, f0_c_s_srv: { floor: 0, xz: [0, 62.5], isTransit: true }, f0_c_s_me: { floor: 0, xz: [30, 62.5], isTransit: true },
+    // Ground Floor room nodes (isTransit=false except stairs/lift/exits/lobby)
+    f0_store_nw: { floor: 0, xz: [-37, -69], isTransit: false }, f0_admin1: { floor: 0, xz: [-14.5, -70], isTransit: false }, f0_admin2: { floor: 0, xz: [11, -70], isTransit: false },
+    f0_steps_n: { floor: 0, xz: [30, -70], isTransit: true }, f0_exit_n: { floor: 0, xz: [40.5, -60], isTransit: true },
+    f0_mess_w: { floor: 0, xz: [-37, -14], isTransit: false }, f0_handwash: { floor: 0, xz: [-37, 35], isTransit: false }, f0_dishdrop: { floor: 0, xz: [-37, 53], isTransit: false },
+    f0_staff_g1: { floor: 0, xz: [0, -46], isTransit: false }, f0_staff_g2: { floor: 0, xz: [0, -29], isTransit: false },
+    f0_steps_c: { floor: 0, xz: [-1, -17], isTransit: true }, f0_lift: { floor: 0, xz: [13, -17], isTransit: true },
+    f0_lobby: { floor: 0, xz: [0, 10], isTransit: true }, f0_serving: { floor: 0, xz: [0, 42], isTransit: false },
+    f0_maint: { floor: 0, xz: [37, -36], isTransit: false }, f0_boys_wc: { floor: 0, xz: [37, -11], isTransit: false }, f0_water: { floor: 0, xz: [37, 2], isTransit: false }, f0_girls_wc: { floor: 0, xz: [37, 15], isTransit: false }, f0_mess_e: { floor: 0, xz: [37, 41], isTransit: false },
+    f0_exit_s: { floor: 0, xz: [-40, 70], isTransit: true }, f0_steps_s: { floor: 0, xz: [-26, 70], isTransit: true }, f0_mess_s: { floor: 0, xz: [14, 70], isTransit: false },
 
-    // --- FLOOR 1 ---
-    c_nw: { floor: 1, xz: [-24, -60] }, c_n_med: { floor: 1, xz: [-12, -60] }, c_n_mid: { floor: 1, xz: [6, -60] }, c_n_st: { floor: 1, xz: [23, -60] }, c_ne: { floor: 1, xz: [23, -55] },
-    c_w_202n: { floor: 1, xz: [-23.5, -51] }, c_w_202s: { floor: 1, xz: [-23.5, -24] }, c_w_c1: { floor: 1, xz: [-23.5, -11] }, c_w_201n: { floor: 1, xz: [-23.5, -7] },
-    c_w_st1: { floor: 1, xz: [-23.5, 1] }, c_w_mid: { floor: 1, xz: [-23.5, 11] }, c_w_201s: { floor: 1, xz: [-23.5, 19] }, c_w_st2: { floor: 1, xz: [-23.5, 20] },
-    c_w_lob: { floor: 1, xz: [-23.5, 42] }, c_w_201r: { floor: 1, xz: [-23.5, 52] }, c_sw: { floor: 1, xz: [-23.5, 58] },
-    c_e_204n: { floor: 1, xz: [23.5, -47] }, c_e_204s: { floor: 1, xz: [23.5, -20] }, c_e_c1: { floor: 1, xz: [23.5, -11] }, c_e_wat: { floor: 1, xz: [23.5, -4] },
-    c_e_st1: { floor: 1, xz: [23.5, 1] }, c_e_mid: { floor: 1, xz: [23.5, 11] }, c_e_boy: { floor: 1, xz: [23.5, 13] }, c_e_st2: { floor: 1, xz: [23.5, 20] },
-    c_e_grl: { floor: 1, xz: [23.5, 32] }, c_e_lob: { floor: 1, xz: [23.5, 42] }, c_e_it: { floor: 1, xz: [23.5, 51] }, c_se: { floor: 1, xz: [23.5, 58] },
-    c_mid1_w: { floor: 1, xz: [-11, -11] }, c_mid1_c: { floor: 1, xz: [-1, -11] }, c_mid1_l: { floor: 1, xz: [13, -11] }, c_mid2_c: { floor: 1, xz: [0, 11] },
-    c_s_exit: { floor: 1, xz: [-38, 58] }, c_s_st: { floor: 1, xz: [-26, 58] }, c_s_labw: { floor: 1, xz: [-4, 58] }, c_s_lob: { floor: 1, xz: [0, 58] }, c_s_labe: { floor: 1, xz: [32, 58] },
-    sccoops: { floor: 1, xz: [-37, -69] }, medical: { floor: 1, xz: [-12, -70] }, steps_n: { floor: 1, xz: [30, -70] }, exit_n: { floor: 1, xz: [40, -60] },
-    bb202: { floor: 1, xz: [-37, -38] }, bb201: { floor: 1, xz: [-37, 6] }, bb201r: { floor: 1, xz: [-37, 45] },
-    atrium: { floor: 1, xz: [2, -38] }, steps_c: { floor: 1, xz: [-1, -17] }, lift: { floor: 1, xz: [13, -17] },
-    staff1: { floor: 1, xz: [0, 1] }, staff2: { floor: 1, xz: [0, 20] }, lobby: { floor: 1, xz: [0, 42] },
-    bb204: { floor: 1, xz: [37, -33] }, water: { floor: 1, xz: [37, -4] }, boys_wc: { floor: 1, xz: [37, 13] }, girls_wc: { floor: 1, xz: [37, 32] }, it_support: { floor: 1, xz: [37, 51] },
-    exit_s: { floor: 1, xz: [-40, 70] }, steps_s: { floor: 1, xz: [-26, 70] }, cs_lab: { floor: 1, xz: [14, 70] },
+    // --- FLOOR 1 (south corridor moved to Z=62.5 to clear BB 201(R) & IT Support!) ---
+    c_nw: { floor: 1, xz: [-24, -60], isTransit: true }, c_n_med: { floor: 1, xz: [-12, -60], isTransit: true }, c_n_mid: { floor: 1, xz: [6, -60], isTransit: true }, c_n_st: { floor: 1, xz: [23, -60], isTransit: true }, c_ne: { floor: 1, xz: [23, -55], isTransit: true },
+    c_w_202n: { floor: 1, xz: [-23.5, -51], isTransit: true }, c_w_202s: { floor: 1, xz: [-23.5, -24], isTransit: true }, c_w_c1: { floor: 1, xz: [-23.5, -11], isTransit: true }, c_w_201n: { floor: 1, xz: [-23.5, -7], isTransit: true },
+    c_w_st1: { floor: 1, xz: [-23.5, 1], isTransit: true }, c_w_mid: { floor: 1, xz: [-23.5, 11], isTransit: true }, c_w_201s: { floor: 1, xz: [-23.5, 19], isTransit: true }, c_w_st2: { floor: 1, xz: [-23.5, 20], isTransit: true },
+    c_w_lob: { floor: 1, xz: [-23.5, 42], isTransit: true }, c_w_201r: { floor: 1, xz: [-23.5, 52], isTransit: true }, c_sw: { floor: 1, xz: [-23.5, 62.5], isTransit: true },
+    c_e_204n: { floor: 1, xz: [23.5, -47], isTransit: true }, c_e_204s: { floor: 1, xz: [23.5, -20], isTransit: true }, c_e_c1: { floor: 1, xz: [23.5, -11], isTransit: true }, c_e_wat: { floor: 1, xz: [23.5, -4], isTransit: true },
+    c_e_st1: { floor: 1, xz: [23.5, 1], isTransit: true }, c_e_mid: { floor: 1, xz: [23.5, 11], isTransit: true }, c_e_boy: { floor: 1, xz: [23.5, 13], isTransit: true }, c_e_st2: { floor: 1, xz: [23.5, 20], isTransit: true },
+    c_e_grl: { floor: 1, xz: [23.5, 32], isTransit: true }, c_e_lob: { floor: 1, xz: [23.5, 42], isTransit: true }, c_e_it: { floor: 1, xz: [23.5, 51], isTransit: true }, c_se: { floor: 1, xz: [23.5, 62.5], isTransit: true },
+    c_mid1_w: { floor: 1, xz: [-11, -11], isTransit: true }, c_mid1_c: { floor: 1, xz: [-1, -11], isTransit: true }, c_mid1_l: { floor: 1, xz: [13, -11], isTransit: true }, c_mid2_c: { floor: 1, xz: [0, 11], isTransit: true },
+    c_s_exit: { floor: 1, xz: [-40, 62.5], isTransit: true }, c_s_st: { floor: 1, xz: [-26, 62.5], isTransit: true }, c_s_labw: { floor: 1, xz: [-4, 62.5], isTransit: true }, c_s_lob: { floor: 1, xz: [0, 62.5], isTransit: true }, c_s_labe: { floor: 1, xz: [32, 62.5], isTransit: true },
+    sccoops: { floor: 1, xz: [-37, -69], isTransit: false }, medical: { floor: 1, xz: [-12, -70], isTransit: false }, steps_n: { floor: 1, xz: [30, -70], isTransit: true }, exit_n: { floor: 1, xz: [40, -60], isTransit: true },
+    bb202: { floor: 1, xz: [-37, -38], isTransit: false }, bb201: { floor: 1, xz: [-37, 6], isTransit: false }, bb201r: { floor: 1, xz: [-37, 45], isTransit: false },
+    atrium: { floor: 1, xz: [2, -38], isTransit: false }, steps_c: { floor: 1, xz: [-1, -17], isTransit: true }, lift: { floor: 1, xz: [13, -17], isTransit: true },
+    staff1: { floor: 1, xz: [0, 1], isTransit: false }, staff2: { floor: 1, xz: [0, 20], isTransit: false }, lobby: { floor: 1, xz: [0, 42], isTransit: true },
+    bb204: { floor: 1, xz: [37, -33], isTransit: false }, water: { floor: 1, xz: [37, -4], isTransit: false }, boys_wc: { floor: 1, xz: [37, 13], isTransit: false }, girls_wc: { floor: 1, xz: [37, 32], isTransit: false }, it_support: { floor: 1, xz: [37, 51], isTransit: false },
+    exit_s: { floor: 1, xz: [-40, 70], isTransit: true }, steps_s: { floor: 1, xz: [-26, 70], isTransit: true }, cs_lab: { floor: 1, xz: [14, 70], isTransit: false },
 
-    // --- FLOOR 2 (Perimeter balcony corridors around open voids!) ---
-    f2_c_nw: { floor: 2, xz: [-23.5, -60] }, f2_c_n_w: { floor: 2, xz: [-14, -60] }, f2_c_n_e: { floor: 2, xz: [10, -60] }, f2_c_n_st: { floor: 2, xz: [23.5, -60] },
-    f2_c_w_302n: { floor: 2, xz: [-23.5, -51] }, f2_c_w_302s: { floor: 2, xz: [-23.5, -24] }, f2_c_w_c1: { floor: 2, xz: [-23.5, -11] },
-    f2_c_w_301n: { floor: 2, xz: [-23.5, -6] }, f2_c_w_st3: { floor: 2, xz: [-23.5, 1] }, f2_c_w_mid: { floor: 2, xz: [-23.5, 11] },
-    f2_c_w_st4: { floor: 2, xz: [-23.5, 20] }, f2_c_w_301s: { floor: 2, xz: [-23.5, 22] }, f2_c_sw: { floor: 2, xz: [-23.5, 58] },
-    f2_c_e_304n: { floor: 2, xz: [23.5, -47] }, f2_c_e_304s: { floor: 2, xz: [23.5, -20] }, f2_c_e_c1: { floor: 2, xz: [23.5, -11] },
-    f2_c_e_boy: { floor: 2, xz: [23.5, -2] }, f2_c_e_st3: { floor: 2, xz: [23.5, 1] }, f2_c_e_wat: { floor: 2, xz: [23.5, 11] },
-    f2_c_e_st4: { floor: 2, xz: [23.5, 20] }, f2_c_e_grl: { floor: 2, xz: [23.5, 24] }, f2_c_e_305: { floor: 2, xz: [23.5, 44] }, f2_c_se: { floor: 2, xz: [23.5, 58] },
-    f2_c_mid1_c: { floor: 2, xz: [-1, -11] }, f2_c_mid1_l: { floor: 2, xz: [13, -11] }, f2_c_mid2_c: { floor: 2, xz: [0, 11] },
-    f2_c_s_st: { floor: 2, xz: [-26, 58] }, f2_c_s_lab: { floor: 2, xz: [-2, 58] },
-    f2_utility: { floor: 2, xz: [-37, -69] }, f2_bb303: { floor: 2, xz: [-2, -70] }, f2_steps_n: { floor: 2, xz: [30, -70] },
-    f2_bb302: { floor: 2, xz: [-37, -38] }, f2_bb301: { floor: 2, xz: [-37, 8] },
-    f2_steps_c: { floor: 2, xz: [-1, -17] }, f2_lift: { floor: 2, xz: [13, -17] },
-    f2_staff3: { floor: 2, xz: [0, 1] }, f2_staff4: { floor: 2, xz: [0, 20] },
-    f2_bb304: { floor: 2, xz: [37, -33] }, f2_boys_wc: { floor: 2, xz: [37, -2] }, f2_water: { floor: 2, xz: [37, 11] }, f2_girls_wc: { floor: 2, xz: [37, 24] }, f2_bb305: { floor: 2, xz: [37, 48] },
-    f2_steps_s: { floor: 2, xz: [-26, 70] }, f2_cs_lab: { floor: 2, xz: [14, 70] },
+    // --- FLOOR 2 (Perimeter balcony corridors around open voids; south corridor at Z=62.5) ---
+    f2_c_nw: { floor: 2, xz: [-23.5, -60], isTransit: true }, f2_c_n_w: { floor: 2, xz: [-14, -60], isTransit: true }, f2_c_n_e: { floor: 2, xz: [10, -60], isTransit: true }, f2_c_n_st: { floor: 2, xz: [23.5, -60], isTransit: true },
+    f2_c_w_302n: { floor: 2, xz: [-23.5, -51], isTransit: true }, f2_c_w_302s: { floor: 2, xz: [-23.5, -24], isTransit: true }, f2_c_w_c1: { floor: 2, xz: [-23.5, -11], isTransit: true },
+    f2_c_w_301n: { floor: 2, xz: [-23.5, -6], isTransit: true }, f2_c_w_st3: { floor: 2, xz: [-23.5, 1], isTransit: true }, f2_c_w_mid: { floor: 2, xz: [-23.5, 11], isTransit: true },
+    f2_c_w_st4: { floor: 2, xz: [-23.5, 20], isTransit: true }, f2_c_w_301s: { floor: 2, xz: [-23.5, 22], isTransit: true }, f2_c_sw: { floor: 2, xz: [-23.5, 62.5], isTransit: true },
+    f2_c_e_304n: { floor: 2, xz: [23.5, -47], isTransit: true }, f2_c_e_304s: { floor: 2, xz: [23.5, -20], isTransit: true }, f2_c_e_c1: { floor: 2, xz: [23.5, -11], isTransit: true },
+    f2_c_e_boy: { floor: 2, xz: [23.5, -2], isTransit: true }, f2_c_e_st3: { floor: 2, xz: [23.5, 1], isTransit: true }, f2_c_e_wat: { floor: 2, xz: [23.5, 11], isTransit: true },
+    f2_c_e_st4: { floor: 2, xz: [23.5, 20], isTransit: true }, f2_c_e_grl: { floor: 2, xz: [23.5, 24], isTransit: true }, f2_c_e_305: { floor: 2, xz: [23.5, 44], isTransit: true }, f2_c_se: { floor: 2, xz: [23.5, 62.5], isTransit: true },
+    f2_c_mid1_c: { floor: 2, xz: [-1, -11], isTransit: true }, f2_c_mid1_l: { floor: 2, xz: [13, -11], isTransit: true }, f2_c_mid2_c: { floor: 2, xz: [0, 11], isTransit: true },
+    f2_c_s_st: { floor: 2, xz: [-26, 62.5], isTransit: true }, f2_c_s_lab: { floor: 2, xz: [-2, 62.5], isTransit: true },
+    f2_utility: { floor: 2, xz: [-37, -69], isTransit: false }, f2_bb303: { floor: 2, xz: [-2, -70], isTransit: false }, f2_steps_n: { floor: 2, xz: [30, -70], isTransit: true },
+    f2_bb302: { floor: 2, xz: [-37, -38], isTransit: false }, f2_bb301: { floor: 2, xz: [-37, 8], isTransit: false },
+    f2_steps_c: { floor: 2, xz: [-1, -17], isTransit: true }, f2_lift: { floor: 2, xz: [13, -17], isTransit: true },
+    f2_staff3: { floor: 2, xz: [0, 1], isTransit: false }, f2_staff4: { floor: 2, xz: [0, 20], isTransit: false },
+    f2_bb304: { floor: 2, xz: [37, -33], isTransit: false }, f2_boys_wc: { floor: 2, xz: [37, -2], isTransit: false }, f2_water: { floor: 2, xz: [37, 11], isTransit: false }, f2_girls_wc: { floor: 2, xz: [37, 24], isTransit: false }, f2_bb305: { floor: 2, xz: [37, 48], isTransit: false },
+    f2_steps_s: { floor: 2, xz: [-26, 70], isTransit: true }, f2_cs_lab: { floor: 2, xz: [14, 70], isTransit: false },
 
-    // --- FLOOR 3 (Perimeter balcony corridors around triple-height open voids!) ---
-    f3_c_nw: { floor: 3, xz: [-23.5, -60] }, f3_c_n_w: { floor: 3, xz: [-14, -60] }, f3_c_n_e: { floor: 3, xz: [10, -60] }, f3_c_n_st: { floor: 3, xz: [23.5, -60] },
-    f3_c_w_302n: { floor: 3, xz: [-23.5, -51] }, f3_c_w_302s: { floor: 3, xz: [-23.5, -24] }, f3_c_w_c1: { floor: 3, xz: [-23.5, -11] },
-    f3_c_w_301n: { floor: 3, xz: [-23.5, -7] }, f3_c_w_st5: { floor: 3, xz: [-23.5, 1] }, f3_c_w_mid: { floor: 3, xz: [-23.5, 11] },
-    f3_c_w_301s: { floor: 3, xz: [-23.5, 19] }, f3_c_w_st6: { floor: 3, xz: [-23.5, 20] }, f3_c_w_301r: { floor: 3, xz: [-23.5, 52] }, f3_c_sw: { floor: 3, xz: [-23.5, 58] },
-    f3_c_e_304n: { floor: 3, xz: [23.5, -47] }, f3_c_e_304s: { floor: 3, xz: [23.5, -20] }, f3_c_e_c1: { floor: 3, xz: [23.5, -11] },
-    f3_c_e_boy: { floor: 3, xz: [23.5, -2] }, f3_c_e_st5: { floor: 3, xz: [23.5, 1] }, f3_c_e_wat: { floor: 3, xz: [23.5, 11] },
-    f3_c_e_st6: { floor: 3, xz: [23.5, 20] }, f3_c_e_grl: { floor: 3, xz: [23.5, 24] },
-    f3_c_e_305n: { floor: 3, xz: [23.5, 41] }, f3_c_e_305s: { floor: 3, xz: [23.5, 55] }, f3_c_se: { floor: 3, xz: [23.5, 58] },
-    f3_c_mid1_c: { floor: 3, xz: [-1, -11] }, f3_c_mid1_l: { floor: 3, xz: [13, -11] }, f3_c_mid2_c: { floor: 3, xz: [0, 11] },
-    f3_c_s_st: { floor: 3, xz: [-26, 58] }, f3_c_s_labw: { floor: 3, xz: [-4, 58] }, f3_c_s_labe: { floor: 3, xz: [32, 58] },
-    f3_study_nook: { floor: 3, xz: [-37, -69] }, f3_bc303: { floor: 3, xz: [-2, -70] }, f3_steps_n: { floor: 3, xz: [30, -70] },
-    f3_bc302: { floor: 3, xz: [-37, -38] }, f3_bc301: { floor: 3, xz: [-37, 6] }, f3_bc301r: { floor: 3, xz: [-37, 45] },
-    f3_steps_c: { floor: 3, xz: [-1, -17] }, f3_lift: { floor: 3, xz: [13, -17] },
-    f3_staff5: { floor: 3, xz: [0, 1] }, f3_staff6: { floor: 3, xz: [0, 20] },
-    f3_bc304: { floor: 3, xz: [37, -33] }, f3_boys_wc: { floor: 3, xz: [37, -2] }, f3_water: { floor: 3, xz: [37, 11] }, f3_girls_wc: { floor: 3, xz: [37, 24] }, f3_bc305: { floor: 3, xz: [37, 48] },
-    f3_steps_s: { floor: 3, xz: [-26, 70] }, f3_cyber_lab: { floor: 3, xz: [14, 70] },
+    // --- FLOOR 3 (Perimeter balcony corridors around triple-height open voids; south corridor at Z=62.5!) ---
+    f3_c_nw: { floor: 3, xz: [-23.5, -60], isTransit: true }, f3_c_n_w: { floor: 3, xz: [-14, -60], isTransit: true }, f3_c_n_e: { floor: 3, xz: [10, -60], isTransit: true }, f3_c_n_st: { floor: 3, xz: [23.5, -60], isTransit: true },
+    f3_c_w_302n: { floor: 3, xz: [-23.5, -51], isTransit: true }, f3_c_w_302s: { floor: 3, xz: [-23.5, -24], isTransit: true }, f3_c_w_c1: { floor: 3, xz: [-23.5, -11], isTransit: true },
+    f3_c_w_301n: { floor: 3, xz: [-23.5, -7], isTransit: true }, f3_c_w_st5: { floor: 3, xz: [-23.5, 1], isTransit: true }, f3_c_w_mid: { floor: 3, xz: [-23.5, 11], isTransit: true },
+    f3_c_w_301s: { floor: 3, xz: [-23.5, 19], isTransit: true }, f3_c_w_st6: { floor: 3, xz: [-23.5, 20], isTransit: true }, f3_c_w_301r: { floor: 3, xz: [-23.5, 52], isTransit: true }, f3_c_sw: { floor: 3, xz: [-23.5, 62.5], isTransit: true },
+    f3_c_e_304n: { floor: 3, xz: [23.5, -47], isTransit: true }, f3_c_e_304s: { floor: 3, xz: [23.5, -20], isTransit: true }, f3_c_e_c1: { floor: 3, xz: [23.5, -11], isTransit: true },
+    f3_c_e_boy: { floor: 3, xz: [23.5, -2], isTransit: true }, f3_c_e_st5: { floor: 3, xz: [23.5, 1], isTransit: true }, f3_c_e_wat: { floor: 3, xz: [23.5, 11], isTransit: true },
+    f3_c_e_st6: { floor: 3, xz: [23.5, 20], isTransit: true }, f3_c_e_grl: { floor: 3, xz: [23.5, 24], isTransit: true },
+    f3_c_e_305n: { floor: 3, xz: [23.5, 41], isTransit: true }, f3_c_e_305s: { floor: 3, xz: [23.5, 55], isTransit: true }, f3_c_se: { floor: 3, xz: [23.5, 62.5], isTransit: true },
+    f3_c_mid1_c: { floor: 3, xz: [-1, -11], isTransit: true }, f3_c_mid1_l: { floor: 3, xz: [13, -11], isTransit: true }, f3_c_mid2_c: { floor: 3, xz: [0, 11], isTransit: true },
+    f3_c_s_st: { floor: 3, xz: [-26, 62.5], isTransit: true }, f3_c_s_labw: { floor: 3, xz: [-4, 62.5], isTransit: true }, f3_c_s_labe: { floor: 3, xz: [32, 62.5], isTransit: true },
+    f3_study_nook: { floor: 3, xz: [-37, -69], isTransit: false }, f3_bc303: { floor: 3, xz: [-2, -70], isTransit: false }, f3_steps_n: { floor: 3, xz: [30, -70], isTransit: true },
+    f3_bc302: { floor: 3, xz: [-37, -38], isTransit: false }, f3_bc301: { floor: 3, xz: [-37, 6], isTransit: false }, f3_bc301r: { floor: 3, xz: [-37, 45], isTransit: false },
+    f3_steps_c: { floor: 3, xz: [-1, -17], isTransit: true }, f3_lift: { floor: 3, xz: [13, -17], isTransit: true },
+    f3_staff5: { floor: 3, xz: [0, 1], isTransit: false }, f3_staff6: { floor: 3, xz: [0, 20], isTransit: false },
+    f3_bc304: { floor: 3, xz: [37, -33], isTransit: false }, f3_boys_wc: { floor: 3, xz: [37, -2], isTransit: false }, f3_water: { floor: 3, xz: [37, 11], isTransit: false }, f3_girls_wc: { floor: 3, xz: [37, 24], isTransit: false }, f3_bc305: { floor: 3, xz: [37, 48], isTransit: false },
+    f3_steps_s: { floor: 3, xz: [-26, 70], isTransit: true }, f3_cyber_lab: { floor: 3, xz: [14, 70], isTransit: false },
   };
 
   // [a, b, isStairs?]
@@ -330,7 +331,7 @@
     ['c_e_mid','c_e_boy'],['c_e_boy','c_e_st2'],['c_e_st2','c_e_grl'],['c_e_grl','c_e_lob'],['c_e_lob','c_e_it'],['c_e_it','c_se'],
     ['c_w_c1','c_mid1_w'],['c_mid1_w','c_mid1_c'],['c_mid1_c','c_mid1_l'],['c_mid1_l','c_e_c1'],
     ['c_w_mid','c_mid2_c'],['c_mid2_c','c_e_mid'],
-    ['c_s_exit','c_s_st'],['c_s_st','c_sw'],['c_sw','c_s_labw'],['c_s_labw','c_s_lob'],['c_s_lob','c_s_labe'],['c_s_labe','c_se'],
+    ['c_s_exit','c_s_st'],['c_s_st','c_sw'],['c_sw','c_s_labw'],['c_s_labw','c_s_lob'],['c_s_lob','c_se'],['c_se','c_s_labe'],
     // Floor 1 rooms
     ['sccoops','c_nw'],['medical','c_n_med'],['steps_n','c_n_st'],['exit_n','c_n_st'],['exit_n','c_ne'],
     ['bb202','c_w_202n'],['bb202','c_w_202s'],['bb201','c_w_201n'],['bb201','c_w_201s'],['bb201r','c_w_201r'],
@@ -451,6 +452,8 @@
       for (const edge of (AB2_ADJ.get(curr) || [])) {
         if (liftOnly && edge.isStairs) continue;
         if (visited.has(edge.id)) continue;
+        // STRICT NO PASS-THROUGH RULE: never cut through an unrelated room/classroom/mess area!
+        if (edge.id !== endId && !AB2_NODES[edge.id].isTransit) continue;
         const cand = dist.get(curr) + edge.w;
         if (cand < dist.get(edge.id)) {
           dist.set(edge.id, cand);
@@ -563,6 +566,16 @@
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 6); tex.anisotropy = 4;
     return tex;
+  }
+
+  function createSharpPathCurve(pts) {
+    const cp = new THREE.CurvePath();
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (pts[i].distanceToSquared(pts[i + 1]) > 1e-6) {
+        cp.add(new THREE.LineCurve3(pts[i].clone(), pts[i + 1].clone()));
+      }
+    }
+    return cp;
   }
 
   function addInstanced(parent, geo, mat, list) {
@@ -1098,8 +1111,8 @@
 
     const drawTube = (grp, pts, coreHex, haloHex) => {
       if (!grp || pts.length < 2) return;
-      const c = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.04);
-      const segs = Math.max(24, pts.length * 14);
+      const c = createSharpPathCurve(pts);
+      const segs = Math.max(24, pts.length * 10);
       const h = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 1.55, 8, false), new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.32, depthTest: false }));
       const m = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 0.72, 8, false), new THREE.MeshBasicMaterial({ color: coreHex, depthTest: false }));
       h.renderOrder = 14; m.renderOrder = 16; grp.add(h, m);
@@ -1145,7 +1158,7 @@
     addBeacon(fGroups[AB2_NODES[sId].floor], getAB2NodePos(sId), '#10b981', '#6ee7b7');
     addBeacon(fGroups[AB2_NODES[eId].floor], getAB2NodePos(eId), '#ef4444', '#fda4af');
 
-    ab2AnimCurve = new THREE.CatmullRomCurve3(fullPts, false, 'catmullrom', 0.04);
+    ab2AnimCurve = createSharpPathCurve(fullPts);
     const target = ab2CurrentRoute.crossFloor ? ab2RouteVert : fGroups[AB2_NODES[sId].floor];
     const chevCount = ab2CurrentRoute.crossFloor ? 6 : 4;
     for (let k = 0; k < chevCount; k++) {
@@ -1306,55 +1319,56 @@
   // Connected indoor graph for AB-1 Ground Floor (all doorways, passages, stairs, lift & exits)
   const AB1_NODES = {
     // North corridor
-    a1_nw:      { floor: 0, xz: [-24, -60] },
-    a1_n_mid:   { floor: 0, xz: [1, -60] },
-    a1_n_106e:  { floor: 0, xz: [12, -60] },
-    a1_ne:      { floor: 0, xz: [24, -60] },
+    a1_nw:      { floor: 0, xz: [-24, -60], isTransit: true },
+    a1_n_mid:   { floor: 0, xz: [1, -60], isTransit: true },
+    a1_n_106e:  { floor: 0, xz: [12, -60], isTransit: true },
+    a1_ne:      { floor: 0, xz: [24, -60], isTransit: true },
+    a1_ne_steps:{ floor: 0, xz: [36.5, -60], isTransit: true },
     // West corridor
-    a1_w_101:   { floor: 0, xz: [-24, -31] },
-    a1_w_wat:   { floor: 0, xz: [-24, -17.5] },
-    a1_w_x1:    { floor: 0, xz: [-24, -6.5] },
-    a1_w_grl:   { floor: 0, xz: [-24, 6] },
-    a1_w_x2:    { floor: 0, xz: [-24, 13] },
-    a1_w_lift:  { floor: 0, xz: [-24, 22] },
-    a1_w_102n:  { floor: 0, xz: [-24, 24] },
-    a1_w_tt:    { floor: 0, xz: [-24, 41] },
-    a1_w_102s:  { floor: 0, xz: [-24, 44] },
-    a1_sw:      { floor: 0, xz: [-24, 59] },
+    a1_w_101:   { floor: 0, xz: [-24, -31], isTransit: true },
+    a1_w_wat:   { floor: 0, xz: [-24, -17.5], isTransit: true },
+    a1_w_x1:    { floor: 0, xz: [-24, -6.5], isTransit: true },
+    a1_w_grl:   { floor: 0, xz: [-24, 6], isTransit: true },
+    a1_w_x2:    { floor: 0, xz: [-24, 13], isTransit: true },
+    a1_w_lift:  { floor: 0, xz: [-24, 22], isTransit: true },
+    a1_w_102n:  { floor: 0, xz: [-24, 24], isTransit: true },
+    a1_w_tt:    { floor: 0, xz: [-24, 41], isTransit: true },
+    a1_w_102s:  { floor: 0, xz: [-24, 44], isTransit: true },
+    a1_sw:      { floor: 0, xz: [-24, 59], isTransit: true },
     // East corridor
-    a1_e_103:   { floor: 0, xz: [24, -50] },
-    a1_e_pass:  { floor: 0, xz: [24, -15] },
-    a1_e_x1:    { floor: 0, xz: [24, -6.5] },
-    a1_e_104:   { floor: 0, xz: [24, 5] },
-    a1_e_x2:    { floor: 0, xz: [24, 13] },
-    a1_e_st:    { floor: 0, xz: [24, 22] },
-    a1_e_tt:    { floor: 0, xz: [24, 41] },
-    a1_se:      { floor: 0, xz: [24, 59] },
+    a1_e_103:   { floor: 0, xz: [24, -50], isTransit: true },
+    a1_e_pass:  { floor: 0, xz: [24, -15], isTransit: true },
+    a1_e_x1:    { floor: 0, xz: [24, -6.5], isTransit: true },
+    a1_e_104:   { floor: 0, xz: [24, 5], isTransit: true },
+    a1_e_x2:    { floor: 0, xz: [24, 13], isTransit: true },
+    a1_e_st:    { floor: 0, xz: [24, 22], isTransit: true },
+    a1_e_tt:    { floor: 0, xz: [24, 41], isTransit: true },
+    a1_se:      { floor: 0, xz: [24, 59], isTransit: true },
     // Cross corridors
-    a1_x1_c:    { floor: 0, xz: [1, -6.5] },
-    a1_x2_c:    { floor: 0, xz: [1, 13] },
+    a1_x1_c:    { floor: 0, xz: [1, -6.5], isTransit: true },
+    a1_x2_c:    { floor: 0, xz: [1, 13], isTransit: true },
     // South corridor
-    a1_s_105:   { floor: 0, xz: [-2, 59] },
-    // Room nodes
-    ab1_106:       { floor: 0, xz: [-8, -71] },
-    ab1_steps_ne:  { floor: 0, xz: [36.5, -71] },
-    ab1_exit_ne:   { floor: 0, xz: [43, -58] },
-    ab1_101:       { floor: 0, xz: [-39, -41] },
-    ab1_water:     { floor: 0, xz: [-39, -17.5] },
-    ab1_boys_wc:   { floor: 0, xz: [-39, -6.5] },
-    ab1_girls_wc:  { floor: 0, xz: [-39, 6] },
-    ab1_102:       { floor: 0, xz: [-39, 33.5] },
-    ab1_entry_w:   { floor: 0, xz: [-33, 67] },
-    ab1_courtyard: { floor: 0, xz: [1, -40] },
-    ab1_staff1:    { floor: 0, xz: [1, -16] },
-    ab1_fishtank:  { floor: 0, xz: [-8, 4] },
-    ab1_staff2:    { floor: 0, xz: [8.5, 4] },
-    ab1_lift:      { floor: 0, xz: [-8, 22] },
-    ab1_steps_c:   { floor: 0, xz: [8.5, 22] },
-    ab1_tt_area:   { floor: 0, xz: [1, 41] },
-    ab1_103:       { floor: 0, xz: [39, -39] },
-    ab1_104:       { floor: 0, xz: [39, 19] },
-    ab1_105:       { floor: 0, xz: [18, 71] },
+    a1_s_105:   { floor: 0, xz: [-2, 59], isTransit: true },
+    // Room nodes (isTransit=false except stairs/lift/exits/entry!)
+    ab1_106:       { floor: 0, xz: [-8, -71], isTransit: false },
+    ab1_steps_ne:  { floor: 0, xz: [36.5, -71], isTransit: true },
+    ab1_exit_ne:   { floor: 0, xz: [43, -58], isTransit: true },
+    ab1_101:       { floor: 0, xz: [-39, -41], isTransit: false },
+    ab1_water:     { floor: 0, xz: [-39, -17.5], isTransit: false },
+    ab1_boys_wc:   { floor: 0, xz: [-39, -6.5], isTransit: false },
+    ab1_girls_wc:  { floor: 0, xz: [-39, 6], isTransit: false },
+    ab1_102:       { floor: 0, xz: [-39, 33.5], isTransit: false },
+    ab1_entry_w:   { floor: 0, xz: [-33, 67], isTransit: true },
+    ab1_courtyard: { floor: 0, xz: [1, -40], isTransit: false },
+    ab1_staff1:    { floor: 0, xz: [1, -16], isTransit: false },
+    ab1_fishtank:  { floor: 0, xz: [-8, 4], isTransit: false },
+    ab1_staff2:    { floor: 0, xz: [8.5, 4], isTransit: false },
+    ab1_lift:      { floor: 0, xz: [-8, 22], isTransit: true },
+    ab1_steps_c:   { floor: 0, xz: [8.5, 22], isTransit: true },
+    ab1_tt_area:   { floor: 0, xz: [1, 41], isTransit: false },
+    ab1_103:       { floor: 0, xz: [39, -39], isTransit: false },
+    ab1_104:       { floor: 0, xz: [39, 19], isTransit: false },
+    ab1_105:       { floor: 0, xz: [18, 71], isTransit: false },
   };
 
   // [a, b, isStairsOnly?]
@@ -1376,7 +1390,7 @@
     ['a1_sw','a1_s_105'], ['a1_s_105','a1_se'],
     // Room connections
     ['ab1_106','a1_nw'], ['ab1_106','a1_n_106e'],
-    ['ab1_steps_ne','a1_ne'], ['ab1_exit_ne','a1_ne'], ['ab1_exit_ne','a1_e_103'],
+    ['ab1_steps_ne','a1_ne_steps'], ['a1_ne_steps','a1_ne'], ['ab1_exit_ne','a1_ne_steps'],
     ['ab1_101','a1_w_101'],
     ['ab1_water','a1_w_wat'],
     ['ab1_boys_wc','a1_w_x1'],
@@ -1420,6 +1434,8 @@
       if (c === e) break;
       (AB1_ADJ.get(c) || []).forEach((ed) => {
         if (stepFree && ed.isStairs) return;
+        // STRICT NO PASS-THROUGH RULE: never cut through an unrelated room!
+        if (ed.id !== e && !AB1_NODES[ed.id].isTransit) return;
         if (!vis.has(ed.id) && dist.get(c) + ed.w < dist.get(ed.id)) {
           dist.set(ed.id, dist.get(c) + ed.w);
           prev.set(ed.id, c);
@@ -1769,8 +1785,8 @@
 
     if (res.path.length >= 2) {
       const pts = res.path.map((id) => new THREE.Vector3(AB1_NODES[id].xz[0], 1.75, AB1_NODES[id].xz[1]));
-      const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.04);
-      const segs = Math.max(40, pts.length * 14);
+      const curve = createSharpPathCurve(pts);
+      const segs = Math.max(32, pts.length * 10);
       const halo = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, 1.55, 8, false), new THREE.MeshBasicMaterial({ color: '#06b6d4', transparent: true, opacity: 0.32, depthTest: false }));
       const core = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, 0.72, 8, false), new THREE.MeshBasicMaterial({ color: '#67e8f9', depthTest: false }));
       halo.renderOrder = 14; core.renderOrder = 16;
@@ -1853,6 +1869,33 @@
   let dhStaffFloorMat = null;
   let dhOrigin = new THREE.Vector3(120, 36, 185);
 
+  // Indoor Walk Route State (shared across AB-1, AB-2 [F0-F3] & Dining Hall [F0-F2])
+  let walkerAvatar = null;
+  let lastWalkElapsed = null;
+  let walkState = {
+    active: false,
+    paused: false,
+    arrived: false,
+    buildingKey: null,
+    camMode: '3rd',       // '3rd' | '1st'
+    speedMult: 1,         // 1 | 2
+    segments: [],
+    totalDuration: 0,
+    totalMeters: 0,
+    progressTime: 0,
+    destLabel: '',
+    activeFloor: null,
+    activeViewMode: null, // 'floor' | 'all'
+    liftOverride: false,
+    arrivalPulseUntil: 0,
+    savedCamPos: null,
+    savedCamTarget: null,
+    savedFloorView: null,
+    smoothCamPos: null,
+    smoothCamLook: null,
+    facingDir: new THREE.Vector3(0, 0, 1),
+  };
+
   const DH_F0_ROOMS = [
     // South Entrance & Handwash
     { id: 'dh0_entry',    floor: 0, label: 'Main Entrance',       icon: '🚪', cx: -24,  cz: 50,  w: 38, d: 18, color: '#bae6fd', nightColor: '#133a54', accent: '#06b6d4', type: 'dh_entry' },
@@ -1860,8 +1903,8 @@
     // Main Student Dining Zones
     { id: 'dh0_hall_w',   floor: 0, label: 'Student Mess (W)',    icon: '🍽', cx: -11,  cz: 14,  w: 34, d: 44, color: '#fef3c7', nightColor: '#453214', accent: '#f59e0b', type: 'dh_student_hall' },
     { id: 'dh0_hall_e',   floor: 0, label: 'Student Mess (E)',    icon: '🍽', cx: 22,   cz: 14,  w: 22, d: 44, color: '#fde68a', nightColor: '#47300d', accent: '#f59e0b', type: 'dh_student_hall' },
-    // Serving Buffet Line & Beverage Bay
-    { id: 'dh0_buffet',   floor: 0, label: 'Food Serving Counter',icon: '🍲', cx: -8,   cz: -23, w: 58, d: 12, color: '#fed7aa', nightColor: '#52260b', accent: '#f97316', type: 'dh_buffet' },
+    // Serving Buffet Line & Beverage Bay (leaves West aisle X=-33 wide open!)
+    { id: 'dh0_buffet',   floor: 0, label: 'Food Serving Counter',icon: '🍲', cx: -6,   cz: -23, w: 48, d: 12, color: '#fed7aa', nightColor: '#52260b', accent: '#f97316', type: 'dh_buffet' },
     { id: 'dh0_beverage', floor: 0, label: 'Water & Juice Bay',   icon: '🥤', cx: 28,   cz: -23, w: 12, d: 12, color: '#cffafe', nightColor: '#143d48', accent: '#06b6d4', type: 'dh_water' },
     // North Back-of-House
     { id: 'dh0_kitchen',  floor: 0, label: 'Main Kitchen & Prep', icon: '👨‍🍳', cx: -12, cz: -49, w: 58, d: 22, color: '#cbd5e1', nightColor: '#253142', accent: '#94a3b8', type: 'dh_kitchen' },
@@ -1873,11 +1916,11 @@
   ];
 
   const DH_F1_ROOMS = [
-    // Cozy Warm Walnut Staff & Faculty Mess
-    { id: 'dh1_dining',     floor: 1, label: 'Staff & Faculty Mess', icon: '☕', cx: -11, cz: 13,  w: 48, d: 46, color: '#d6b394', nightColor: '#422c1b', accent: '#d97706', type: 'dh_staff_hall' },
-    { id: 'dh1_vip',        floor: 1, label: 'VIP / Guest Dining',   icon: '✨', cx: 24,  cz: 16,  w: 22, d: 40, color: '#f5d0fe', nightColor: '#401c45', accent: '#e879f9', type: 'dh_vip' },
-    // Faculty Buffet & Coffee Bar
-    { id: 'dh1_buffet',     floor: 1, label: 'Buffet & Coffee Bar',  icon: '🥐', cx: -8,  cz: -23, w: 58, d: 12, color: '#fde68a', nightColor: '#4a310c', accent: '#eab308', type: 'dh_coffee_buffet' },
+    // Cozy Warm Walnut Staff & Faculty Mess (open white aisles at X=-33, X=8.5, X=35.5!)
+    { id: 'dh1_dining',     floor: 1, label: 'Staff & Faculty Mess', icon: '☕', cx: -11, cz: 14,  w: 34, d: 44, color: '#d6b394', nightColor: '#422c1b', accent: '#d97706', type: 'dh_staff_hall' },
+    { id: 'dh1_vip',        floor: 1, label: 'VIP / Guest Dining',   icon: '✨', cx: 22,  cz: 14,  w: 22, d: 44, color: '#f5d0fe', nightColor: '#401c45', accent: '#e879f9', type: 'dh_vip' },
+    // Faculty Buffet & Coffee Bar (leaves West aisle X=-33 wide open!)
+    { id: 'dh1_buffet',     floor: 1, label: 'Buffet & Coffee Bar',  icon: '🥐', cx: -6,  cz: -23, w: 48, d: 12, color: '#fde68a', nightColor: '#4a310c', accent: '#eab308', type: 'dh_coffee_buffet' },
     { id: 'dh1_beverage',   floor: 1, label: 'Tea & Water Station',  icon: '💧', cx: 28,  cz: -23, w: 12, d: 12, color: '#e0f2fe', nightColor: '#15384d', accent: '#38bdf8', type: 'dh_water' },
     // North Pantry & Staff Restrooms
     { id: 'dh1_kitchen',    floor: 1, label: 'Faculty Pantry',       icon: '🍳', cx: -12, cz: -49, w: 54, d: 22, color: '#cbd5e1', nightColor: '#253142', accent: '#94a3b8', type: 'dh_kitchen' },
@@ -1896,8 +1939,8 @@
     // Airy Contemporary Upper Student Mess
     { id: 'dh2_hall_w',   floor: 2, label: 'Upper Mess (W)',      icon: '🍽', cx: -11, cz: 14,  w: 34, d: 44, color: '#a7f3d0', nightColor: '#0f4736', accent: '#10b981', type: 'dh_student_hall' },
     { id: 'dh2_hall_e',   floor: 2, label: 'Upper Mess (E)',      icon: '🍽', cx: 22,  cz: 14,  w: 22, d: 44, color: '#99f6e4', nightColor: '#0e4440', accent: '#14b8a6', type: 'dh_student_hall' },
-    // Serving Counter & Beverage
-    { id: 'dh2_buffet',   floor: 2, label: 'Upper Serving Line',  icon: '🍲', cx: -8,  cz: -23, w: 58, d: 12, color: '#fed7aa', nightColor: '#52260b', accent: '#f97316', type: 'dh_buffet' },
+    // Serving Counter & Beverage (leaves West aisle X=-33 wide open!)
+    { id: 'dh2_buffet',   floor: 2, label: 'Upper Serving Line',  icon: '🍲', cx: -6,  cz: -23, w: 48, d: 12, color: '#fed7aa', nightColor: '#52260b', accent: '#f97316', type: 'dh_buffet' },
     { id: 'dh2_beverage', floor: 2, label: 'Beverage & Water',    icon: '🥤', cx: 28,  cz: -23, w: 12, d: 12, color: '#cffafe', nightColor: '#143d48', accent: '#06b6d4', type: 'dh_water' },
     // North Prep & Plate Return
     { id: 'dh2_prep',     floor: 2, label: 'Upper Prep / Store',  icon: '📦', cx: -12, cz: -49, w: 54, d: 22, color: '#cbd5e1', nightColor: '#253142', accent: '#94a3b8', type: 'dh_kitchen' },
@@ -1913,38 +1956,38 @@
   const DH_ALL_ROOMS = DH_F0_ROOMS.concat(DH_F1_ROOMS, DH_F2_ROOMS);
 
   const DH_NODES = {
-    // --- FLOOR 0 ---
-    d0_sw: { floor: 0, xz: [-33, 39] }, d0_s_w: { floor: 0, xz: [-11, 39] }, d0_s_c: { floor: 0, xz: [8, 39] }, d0_s_e: { floor: 0, xz: [22, 39] }, d0_se: { floor: 0, xz: [35.5, 39] },
-    d0_w_st: { floor: 0, xz: [-33, 4] }, d0_w_mid: { floor: 0, xz: [-33, -14] }, d0_w_n: { floor: 0, xz: [-33, -34] },
-    d0_c_mid: { floor: 0, xz: [8, 14] }, d0_c_n: { floor: 0, xz: [8, -14] }, d0_n_w: { floor: 0, xz: [-8, -14] }, d0_n_buf: { floor: 0, xz: [-8, -34] }, d0_n_e: { floor: 0, xz: [28, -14] },
-    d0_e_st: { floor: 0, xz: [35.5, 4] }, d0_e_lift: { floor: 0, xz: [35.5, -14] }, d0_e_n: { floor: 0, xz: [35.5, -34] },
-    dh0_entry: { floor: 0, xz: [-24, 50] }, dh0_handwash: { floor: 0, xz: [22, 50] },
-    dh0_hall_w: { floor: 0, xz: [-11, 14] }, dh0_hall_e: { floor: 0, xz: [22, 14] },
-    dh0_buffet: { floor: 0, xz: [-8, -23] }, dh0_beverage: { floor: 0, xz: [28, -23] },
-    dh0_kitchen: { floor: 0, xz: [-12, -49] }, dh0_washbay: { floor: 0, xz: [32, -49] },
-    dh0_steps_w: { floor: 0, xz: [-43, 4] }, dh0_steps_e: { floor: 0, xz: [43, 4] }, dh0_lift: { floor: 0, xz: [43, -14] },
+    // --- FLOOR 0 (All transit nodes sit strictly inside open white walking aisles!) ---
+    d0_sw: { floor: 0, xz: [-33, 39], isTransit: true }, d0_s_w: { floor: 0, xz: [-11, 39], isTransit: true }, d0_s_c: { floor: 0, xz: [8.5, 39], isTransit: true }, d0_s_e: { floor: 0, xz: [22, 39], isTransit: true }, d0_se: { floor: 0, xz: [35.5, 39], isTransit: true },
+    d0_w_st: { floor: 0, xz: [-33, 4], isTransit: true }, d0_w_mid: { floor: 0, xz: [-33, -14], isTransit: true }, d0_w_n: { floor: 0, xz: [-33, -34], isTransit: true },
+    d0_c_mid: { floor: 0, xz: [8.5, 14], isTransit: true }, d0_c_n: { floor: 0, xz: [8.5, -14], isTransit: true }, d0_n_w: { floor: 0, xz: [-6, -14], isTransit: true }, d0_n_buf: { floor: 0, xz: [-6, -34], isTransit: true }, d0_n_e: { floor: 0, xz: [28, -14], isTransit: true },
+    d0_e_st: { floor: 0, xz: [35.5, 4], isTransit: true }, d0_e_lift: { floor: 0, xz: [35.5, -14], isTransit: true }, d0_e_n: { floor: 0, xz: [35.5, -34], isTransit: true },
+    dh0_entry: { floor: 0, xz: [-24, 50], isTransit: true }, dh0_handwash: { floor: 0, xz: [22, 50], isTransit: false },
+    dh0_hall_w: { floor: 0, xz: [-11, 14], isTransit: false }, dh0_hall_e: { floor: 0, xz: [22, 14], isTransit: false },
+    dh0_buffet: { floor: 0, xz: [-6, -23], isTransit: false }, dh0_beverage: { floor: 0, xz: [28, -23], isTransit: false },
+    dh0_kitchen: { floor: 0, xz: [-12, -49], isTransit: false }, dh0_washbay: { floor: 0, xz: [32, -49], isTransit: false },
+    dh0_steps_w: { floor: 0, xz: [-43, 4], isTransit: true }, dh0_steps_e: { floor: 0, xz: [43, 4], isTransit: true }, dh0_lift: { floor: 0, xz: [43, -14], isTransit: true },
 
-    // --- FLOOR 1 ---
-    d1_sw: { floor: 1, xz: [-33, 39] }, d1_s_w: { floor: 1, xz: [-11, 39] }, d1_s_c: { floor: 1, xz: [8, 39] }, d1_s_e: { floor: 1, xz: [24, 39] }, d1_se: { floor: 1, xz: [35.5, 39] },
-    d1_w_st: { floor: 1, xz: [-33, 4] }, d1_w_mid: { floor: 1, xz: [-33, -14] }, d1_w_n: { floor: 1, xz: [-33, -34] },
-    d1_c_mid: { floor: 1, xz: [8, 13] }, d1_c_n: { floor: 1, xz: [8, -14] }, d1_n_w: { floor: 1, xz: [-8, -14] }, d1_n_buf: { floor: 1, xz: [-8, -34] }, d1_n_e: { floor: 1, xz: [28, -14] },
-    d1_e_st: { floor: 1, xz: [35.5, 4] }, d1_e_lift: { floor: 1, xz: [35.5, -14] }, d1_e_n: { floor: 1, xz: [35.5, -34] }, d1_n_rm: { floor: 1, xz: [24, -34] },
-    dh1_dining: { floor: 1, xz: [-11, 13] }, dh1_vip: { floor: 1, xz: [24, 16] },
-    dh1_buffet: { floor: 1, xz: [-8, -23] }, dh1_beverage: { floor: 1, xz: [28, -23] },
-    dh1_kitchen: { floor: 1, xz: [-12, -49] }, dh1_restroom_m: { floor: 1, xz: [24, -49] }, dh1_restroom_f: { floor: 1, xz: [39, -49] },
-    dh1_handwash: { floor: 1, xz: [-12, 50] }, dh1_lounge: { floor: 1, xz: [23, 50] },
-    dh1_steps_w: { floor: 1, xz: [-43, 4] }, dh1_steps_e: { floor: 1, xz: [43, 4] }, dh1_lift: { floor: 1, xz: [43, -14] },
+    // --- FLOOR 1 (All transit nodes sit strictly inside open white walking aisles!) ---
+    d1_sw: { floor: 1, xz: [-33, 39], isTransit: true }, d1_s_w: { floor: 1, xz: [-11, 39], isTransit: true }, d1_s_c: { floor: 1, xz: [8.5, 39], isTransit: true }, d1_s_e: { floor: 1, xz: [22, 39], isTransit: true }, d1_se: { floor: 1, xz: [35.5, 39], isTransit: true },
+    d1_w_st: { floor: 1, xz: [-33, 4], isTransit: true }, d1_w_mid: { floor: 1, xz: [-33, -14], isTransit: true }, d1_w_n: { floor: 1, xz: [-33, -34], isTransit: true },
+    d1_c_mid: { floor: 1, xz: [8.5, 14], isTransit: true }, d1_c_n: { floor: 1, xz: [8.5, -14], isTransit: true }, d1_n_w: { floor: 1, xz: [-6, -14], isTransit: true }, d1_n_buf: { floor: 1, xz: [-6, -34], isTransit: true }, d1_n_e: { floor: 1, xz: [28, -14], isTransit: true },
+    d1_e_st: { floor: 1, xz: [35.5, 4], isTransit: true }, d1_e_lift: { floor: 1, xz: [35.5, -14], isTransit: true }, d1_e_n: { floor: 1, xz: [35.5, -34], isTransit: true }, d1_n_rm: { floor: 1, xz: [24, -34], isTransit: true },
+    dh1_dining: { floor: 1, xz: [-11, 14], isTransit: false }, dh1_vip: { floor: 1, xz: [22, 14], isTransit: false },
+    dh1_buffet: { floor: 1, xz: [-6, -23], isTransit: false }, dh1_beverage: { floor: 1, xz: [28, -23], isTransit: false },
+    dh1_kitchen: { floor: 1, xz: [-12, -49], isTransit: false }, dh1_restroom_m: { floor: 1, xz: [24, -49], isTransit: false }, dh1_restroom_f: { floor: 1, xz: [39, -49], isTransit: false },
+    dh1_handwash: { floor: 1, xz: [-12, 50], isTransit: false }, dh1_lounge: { floor: 1, xz: [23, 50], isTransit: false },
+    dh1_steps_w: { floor: 1, xz: [-43, 4], isTransit: true }, dh1_steps_e: { floor: 1, xz: [43, 4], isTransit: true }, dh1_lift: { floor: 1, xz: [43, -14], isTransit: true },
 
-    // --- FLOOR 2 ---
-    d2_sw: { floor: 2, xz: [-33, 39] }, d2_s_w: { floor: 2, xz: [-11, 39] }, d2_s_c: { floor: 2, xz: [8, 39] }, d2_s_e: { floor: 2, xz: [22, 39] }, d2_se: { floor: 2, xz: [35.5, 39] },
-    d2_w_st: { floor: 2, xz: [-33, 4] }, d2_w_mid: { floor: 2, xz: [-33, -14] }, d2_w_n: { floor: 2, xz: [-33, -34] },
-    d2_c_mid: { floor: 2, xz: [8, 14] }, d2_c_n: { floor: 2, xz: [8, -14] }, d2_n_w: { floor: 2, xz: [-8, -14] }, d2_n_buf: { floor: 2, xz: [-8, -34] }, d2_n_e: { floor: 2, xz: [28, -14] },
-    d2_e_st: { floor: 2, xz: [35.5, 4] }, d2_e_lift: { floor: 2, xz: [35.5, -14] }, d2_e_n: { floor: 2, xz: [35.5, -34] },
-    dh2_hall_w: { floor: 2, xz: [-11, 14] }, dh2_hall_e: { floor: 2, xz: [22, 14] },
-    dh2_buffet: { floor: 2, xz: [-8, -23] }, dh2_beverage: { floor: 2, xz: [28, -23] },
-    dh2_prep: { floor: 2, xz: [-12, -49] }, dh2_washbay: { floor: 2, xz: [32, -49] },
-    dh2_handwash: { floor: 2, xz: [0, 50] },
-    dh2_steps_w: { floor: 2, xz: [-43, 4] }, dh2_steps_e: { floor: 2, xz: [43, 4] }, dh2_lift: { floor: 2, xz: [43, -14] },
+    // --- FLOOR 2 (All transit nodes sit strictly inside open white walking aisles!) ---
+    d2_sw: { floor: 2, xz: [-33, 39], isTransit: true }, d2_s_w: { floor: 2, xz: [-11, 39], isTransit: true }, d2_s_c: { floor: 2, xz: [8.5, 39], isTransit: true }, d2_s_e: { floor: 2, xz: [22, 39], isTransit: true }, d2_se: { floor: 2, xz: [35.5, 39], isTransit: true },
+    d2_w_st: { floor: 2, xz: [-33, 4], isTransit: true }, d2_w_mid: { floor: 2, xz: [-33, -14], isTransit: true }, d2_w_n: { floor: 2, xz: [-33, -34], isTransit: true },
+    d2_c_mid: { floor: 2, xz: [8.5, 14], isTransit: true }, d2_c_n: { floor: 2, xz: [8.5, -14], isTransit: true }, d2_n_w: { floor: 2, xz: [-6, -14], isTransit: true }, d2_n_buf: { floor: 2, xz: [-6, -34], isTransit: true }, d2_n_e: { floor: 2, xz: [28, -14], isTransit: true },
+    d2_e_st: { floor: 2, xz: [35.5, 4], isTransit: true }, d2_e_lift: { floor: 2, xz: [35.5, -14], isTransit: true }, d2_e_n: { floor: 2, xz: [35.5, -34], isTransit: true },
+    dh2_hall_w: { floor: 2, xz: [-11, 14], isTransit: false }, dh2_hall_e: { floor: 2, xz: [22, 14], isTransit: false },
+    dh2_buffet: { floor: 2, xz: [-6, -23], isTransit: false }, dh2_beverage: { floor: 2, xz: [28, -23], isTransit: false },
+    dh2_prep: { floor: 2, xz: [-12, -49], isTransit: false }, dh2_washbay: { floor: 2, xz: [32, -49], isTransit: false },
+    dh2_handwash: { floor: 2, xz: [0, 50], isTransit: false },
+    dh2_steps_w: { floor: 2, xz: [-43, 4], isTransit: true }, dh2_steps_e: { floor: 2, xz: [43, 4], isTransit: true }, dh2_lift: { floor: 2, xz: [43, -14], isTransit: true },
   };
 
   // [a, b, isStairs?]
@@ -2049,6 +2092,8 @@
       for (const edge of (DH_ADJ.get(curr) || [])) {
         if (liftOnly && edge.isStairs) continue;
         if (visited.has(edge.id)) continue;
+        // STRICT NO PASS-THROUGH RULE: never cut through dining table zones, kitchens, or rooms!
+        if (edge.id !== endId && !DH_NODES[edge.id].isTransit) continue;
         const cand = dist.get(curr) + edge.w;
         if (cand < dist.get(edge.id)) {
           dist.set(edge.id, cand);
@@ -2178,20 +2223,20 @@
           [-10, 8].forEach((pz) => pendants.push({ x: r.cx + dx, y: 4.8, z: r.cz + pz, sx: 1.4, sy: 0.45, sz: 1.4 }));
         });
       } else if (r.type === 'dh_staff_hall') {
-        // Upscale 4-seater square/round dining tables with cushioned chairs & indoor plants
-        [-15, 0, 15].forEach((dx) => {
-          [-14, -1, 12].forEach((dz) => {
-            tables.push({ x: r.cx + dx, y: 1.08, z: r.cz + dz, sx: 4.2, sy: 0.3, sz: 4.2 });
-            [[-2.5, 0], [2.5, 0], [0, -2.5], [0, 2.5]].forEach(([cx, cz]) => {
-              chairs.push({ x: r.cx + dx + cx, y: 0.72, z: r.cz + dz + cz, sx: 1.25, sy: 1.1, sz: 1.25 });
+        // Upscale 4-seater square/round dining tables with cushioned chairs & indoor plants (kept strictly inside 34x44!)
+        [-9.5, 0, 9.5].forEach((dx) => {
+          [-13, -0.5, 12].forEach((dz) => {
+            tables.push({ x: r.cx + dx, y: 1.08, z: r.cz + dz, sx: 3.6, sy: 0.3, sz: 3.6 });
+            [[-2.2, 0], [2.2, 0], [0, -2.2], [0, 2.2]].forEach(([cx, cz]) => {
+              chairs.push({ x: r.cx + dx + cx, y: 0.72, z: r.cz + dz + cz, sx: 1.1, sy: 1.1, sz: 1.1 });
             });
           });
-          pendants.push({ x: r.cx + dx, y: 5.0, z: r.cz - 4, sx: 1.6, sy: 0.55, sz: 1.6 });
-          pendants.push({ x: r.cx + dx, y: 5.0, z: r.cz + 10, sx: 1.6, sy: 0.55, sz: 1.6 });
+          pendants.push({ x: r.cx + dx, y: 5.0, z: r.cz - 4, sx: 1.5, sy: 0.55, sz: 1.5 });
+          pendants.push({ x: r.cx + dx, y: 5.0, z: r.cz + 10, sx: 1.5, sy: 0.55, sz: 1.5 });
         });
-        [[-21, -20], [21, -20], [-21, 20], [21, 20]].forEach(([px, pz]) => {
-          pots.push({ x: r.cx + px, y: 0.95, z: r.cz + pz, sx: 2.0, sy: 1.7, sz: 2.0 });
-          leaves.push({ x: r.cx + px, y: 2.8, z: r.cz + pz, sx: 2.2, sy: 2.5, sz: 2.2 });
+        [[-14, -19], [14, -19], [-14, 19], [14, 19]].forEach(([px, pz]) => {
+          pots.push({ x: r.cx + px, y: 0.95, z: r.cz + pz, sx: 1.9, sy: 1.7, sz: 1.9 });
+          leaves.push({ x: r.cx + px, y: 2.8, z: r.cz + pz, sx: 2.1, sy: 2.4, sz: 2.1 });
         });
       } else if (r.type === 'dh_vip') {
         // Semi-private frosted-glass VIP / Guest Dining Nook
@@ -2218,7 +2263,7 @@
         counter.position.set(r.cx, 1.15, r.cz - 1.2); g.add(counter);
         const lampBar = new THREE.Mesh(new THREE.BoxGeometry(r.w - 10, 0.45, 0.9), isCoffee ? shared.coffeeGlowMat : shared.heatLampMat);
         lampBar.position.set(r.cx, 4.4, r.cz - 1.2); g.add(lampBar);
-        for (let tx = -20; tx <= 20; tx += 5) {
+        for (let tx = -18; tx <= 18; tx += 6) {
           trays.push({ x: r.cx + tx, y: 2.55, z: r.cz - 1.2, sx: 3.1, sy: 0.55, sz: 2.2 });
         }
         if (isCoffee) {
@@ -2430,8 +2475,8 @@
 
     const drawTube = (grp, pts, coreHex, haloHex) => {
       if (!grp || pts.length < 2) return;
-      const c = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.04);
-      const segs = Math.max(24, pts.length * 14);
+      const c = createSharpPathCurve(pts);
+      const segs = Math.max(24, pts.length * 10);
       const h = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 1.55, 8, false), new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.32, depthTest: false }));
       const m = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 0.72, 8, false), new THREE.MeshBasicMaterial({ color: coreHex, depthTest: false }));
       h.renderOrder = 14; m.renderOrder = 16; grp.add(h, m);
@@ -2465,7 +2510,7 @@
     addBeacon(fGroups[DH_NODES[path[0]].floor], getDHNodePos(path[0]), '#10b981', '#6ee7b7');
     addBeacon(fGroups[DH_NODES[path[path.length - 1]].floor], getDHNodePos(path[path.length - 1]), '#ef4444', '#fda4af');
 
-    dhAnimCurve = new THREE.CatmullRomCurve3(fullPts, false, 'catmullrom', 0.04);
+    dhAnimCurve = createSharpPathCurve(fullPts);
     const target = dhCurrentRoute.crossFloor ? dhRouteVert : fGroups[DH_NODES[path[0]].floor];
     const chevCount = dhCurrentRoute.crossFloor ? 6 : 4;
     for (let k = 0; k < chevCount; k++) {
@@ -2670,12 +2715,464 @@
   }
 
   function computeIndoorRoute() {
+    if (walkState.active || walkState.arrived) stopIndoorWalk({ restoreCam: false, hideAvatar: true });
     if (currentBuildingKey === 'ab2') computeAB2Route();
     else if (currentBuildingKey === 'dining') computeDHRoute();
     else computeAB1Route();
   }
 
+  // =========================================================================
+  // INDOOR WALK ROUTE ENGINE (AB-1, AB-2 [F0-F3], Dining Hall [F0-F2])
+  // Supports: Procedural 3D avatar, Stairs slope, Lift wait+ride+exit,
+  //           Auto floor focus, 3rd-Person Follow & 1st-Person POV, Pause/Speed
+  // =========================================================================
+  function ensureWalkerAvatar() {
+    if (walkerAvatar || !indoorRoot) return walkerAvatar;
+    const root = new THREE.Group();
+    root.name = 'Indoor_Walker_Avatar';
+    root.visible = false;
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: '#fde68a', roughness: 0.65 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: '#0ea5e9', emissive: '#0284c7', emissiveIntensity: 0.25, roughness: 0.45 });
+    const packMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.7 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.72 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.55 });
+    const ringMat = new THREE.MeshBasicMaterial({ color: '#22d3ee', transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthTest: false });
+    const discMat = new THREE.MeshBasicMaterial({ color: '#06b6d4', transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthTest: false });
+
+    // Glowing foot beacon ring
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.45, 24), ringMat);
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; ring.renderOrder = 20;
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(1.05, 20), discMat);
+    disc.rotation.x = -Math.PI / 2; disc.position.y = 0.06; disc.renderOrder = 19;
+    root.add(ring, disc);
+
+    const body = new THREE.Group();
+    root.add(body);
+
+    // Legs (pivoted at hip y = 1.42)
+    const makeLeg = (ox) => {
+      const piv = new THREE.Group();
+      piv.position.set(ox, 1.42, 0);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.25, 0.44), pantsMat);
+      leg.position.y = -0.62;
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.24, 0.62), shoeMat);
+      shoe.position.set(0, -1.28, 0.1);
+      piv.add(leg, shoe);
+      body.add(piv);
+      return piv;
+    };
+    const leftLeg = makeLeg(-0.28);
+    const rightLeg = makeLeg(0.28);
+
+    // Torso & subtle campus backpack (backpack on -Z so +Z is forward!)
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.32, 0.6), jacketMat);
+    torso.position.y = 2.12;
+    const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.92, 0.36), packMat);
+    backpack.position.set(0, 2.18, -0.45);
+    body.add(torso, backpack);
+
+    // Arms (pivoted at shoulder y = 2.66)
+    const makeArm = (ox) => {
+      const piv = new THREE.Group();
+      piv.position.set(ox, 2.66, 0);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.1, 0.32), jacketMat);
+      arm.position.y = -0.5;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), skinMat);
+      hand.position.y = -1.1;
+      piv.add(arm, hand);
+      body.add(piv);
+      return piv;
+    };
+    const leftArm = makeArm(-0.74);
+    const rightArm = makeArm(0.74);
+
+    // Head
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.44, 14, 14), skinMat);
+    head.position.y = 3.3;
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 0.2), new THREE.MeshBasicMaterial({ color: '#0f172a' }));
+    visor.position.set(0, 3.34, 0.35);
+    body.add(head, visor);
+
+    indoorRoot.add(root);
+    walkerAvatar = { root, body, leftLeg, rightLeg, leftArm, rightArm, ring, disc };
+    return walkerAvatar;
+  }
+
+  function getWalkFloorY(key, floorNum) {
+    if (key === 'ab2') return getAB2FloorY(floorNum);
+    if (key === 'dining') return getDHFloorY(floorNum);
+    return 0;
+  }
+
+  function getWalkNodeMeta(key, id) {
+    if (key === 'ab2') return { n: AB2_NODES[id], name: AB2_NAMES[id] || null, conn: getConnectorName(id) };
+    if (key === 'dining') return { n: DH_NODES[id], name: DH_NAMES[id] || null, conn: getDHConnectorName(id) };
+    return { n: AB1_NODES[id], name: AB1_NAMES[id] || null, conn: '' };
+  }
+
+  function formatWalkFloorShort(key, f) {
+    if (key === 'ab1') return 'Ground Floor';
+    if (f === 0) return 'Ground Floor';
+    return `Floor ${f}`;
+  }
+
+  // Build deterministic walk timeline from any AB-1 / AB-2 / Dining Hall route
+  function buildIndoorWalkTimeline(key, route) {
+    if (!route || !route.path || route.path.length < 2) return null;
+    const path = route.path;
+    const destMeta = getWalkNodeMeta(key, path[path.length - 1]);
+    const destLabel = destMeta.name || path[path.length - 1];
+    const segments = [];
+    const WALK_SPEED = 13.5; // local units/sec at 1x
+    let totalDuration = 0;
+    let totalMeters = 0;
+    let lastKnownLandmark = null;
+
+    for (let i = 0; i < path.length - 1; i++) {
+      const aId = path[i], bId = path[i + 1];
+      const ma = getWalkNodeMeta(key, aId), mb = getWalkNodeMeta(key, bId);
+      if (!ma.n || !mb.n) continue;
+
+      const fa = ma.n.floor, fb = mb.n.floor;
+      const ya = getWalkFloorY(key, fa) + 0.16;
+      const yb = getWalkFloorY(key, fb) + 0.16;
+      const pA = new THREE.Vector3(ma.n.xz[0], ya, ma.n.xz[1]);
+      const pB = new THREE.Vector3(mb.n.xz[0], yb, mb.n.xz[1]);
+
+      if (ma.name && i > 0) lastKnownLandmark = ma.name;
+
+      if (fa !== fb) {
+        const isLift = aId.includes('lift') || bId.includes('lift');
+        const floorsDelta = Math.max(1, Math.abs(fb - fa));
+        const dirWord = fb > fa ? 'up' : 'down';
+        const connName = ma.conn || 'Stairs';
+
+        if (isLift) {
+          // Pause briefly inside glass lift cabin before rising/descending
+          const waitDur = 0.8;
+          segments.push({
+            type: 'lift_wait', from: pA.clone(), to: pA.clone(), fromFloor: fa, toFloor: fa,
+            duration: waitDur, dist: 0, connector: connName,
+            label: `Entered ${connName} — heading ${dirWord} to ${formatWalkFloorShort(key, fb)}`,
+          });
+          totalDuration += waitDur;
+
+          // Smooth vertical elevator ride
+          const rideDur = 1.85 * floorsDelta;
+          const rideDist = Math.abs(yb - ya);
+          segments.push({
+            type: 'lift_ride', from: pA.clone(), to: pB.clone(), fromFloor: fa, toFloor: fb,
+            duration: rideDur, dist: rideDist, connector: connName,
+            label: `Riding ${connName} ${dirWord} → ${formatWalkFloorShort(key, fb)}`,
+          });
+          totalDuration += rideDur; totalMeters += rideDist;
+
+          // Step-out settle
+          const exitDur = 0.32;
+          segments.push({
+            type: 'lift_exit', from: pB.clone(), to: pB.clone(), fromFloor: fb, toFloor: fb,
+            duration: exitDur, dist: 0, connector: connName,
+            label: `Arrived at ${formatWalkFloorShort(key, fb)} — exiting ${connName}`,
+          });
+          totalDuration += exitDur;
+        } else {
+          // Smooth 3D staircase slope walk
+          const stairDur = 1.95 * floorsDelta;
+          const stairDist = pA.distanceTo(pB);
+          segments.push({
+            type: 'stairs', from: pA.clone(), to: pB.clone(), fromFloor: fa, toFloor: fb,
+            duration: stairDur, dist: stairDist, connector: connName,
+            label: `Taking ${connName} ${dirWord} → ${formatWalkFloorShort(key, fb)}`,
+          });
+          totalDuration += stairDur; totalMeters += stairDist;
+        }
+      } else {
+        const d = pA.distanceTo(pB);
+        if (d < 0.05) continue;
+        const dur = Math.max(0.28, d / WALK_SPEED);
+        let label = '';
+        if (i === path.length - 2) label = `Arriving at ${destLabel}`;
+        else if (mb.name && mb.name !== destLabel) label = `Heading toward ${mb.name}`;
+        else if (lastKnownLandmark) label = `Walking past ${lastKnownLandmark} → ${destLabel}`;
+        else label = `Walking along ${formatWalkFloorShort(key, fa)} → ${destLabel}`;
+
+        segments.push({
+          type: 'walk', from: pA.clone(), to: pB.clone(), fromFloor: fa, toFloor: fb,
+          duration: dur, dist: d, connector: '',
+          label,
+        });
+        totalDuration += dur; totalMeters += d;
+      }
+    }
+
+    if (!segments.length) return null;
+    return { segments, totalDuration, totalMeters, destLabel };
+  }
+
+  function updateWalkControlBarUI(label, pct, remainingM) {
+    const bar = document.getElementById('indoor-walk-bar');
+    const stepEl = document.getElementById('walk-step-text');
+    const remEl = document.getElementById('walk-remaining');
+    const fillEl = document.getElementById('walk-progress-fill');
+    const pauseBtn = document.getElementById('walk-btn-pause');
+    const camBtn = document.getElementById('walk-btn-cam');
+    const spdBtn = document.getElementById('walk-btn-speed');
+    if (bar) bar.classList.toggle('hidden', !walkState.active && !walkState.arrived);
+    if (stepEl && label !== undefined) stepEl.textContent = label;
+    if (remEl && remainingM !== undefined) remEl.textContent = remainingM <= 0.5 ? 'Arrived' : `${Math.round(remainingM)} m`;
+    if (fillEl && pct !== undefined) fillEl.style.width = `${Math.max(0, Math.min(100, pct * 100)).toFixed(1)}%`;
+    if (pauseBtn) pauseBtn.innerHTML = walkState.paused ? '&#9654; Resume' : '&#9208; Pause';
+    if (camBtn) camBtn.innerHTML = walkState.camMode === '1st' ? '&#128065; 1st POV' : '&#127909; 3rd POV';
+    if (spdBtn) spdBtn.textContent = `${walkState.speedMult}x`;
+  }
+
+  function setWalkFloorVisibility(key, mode, floorNum) {
+    if (key === 'ab1') return;
+    if (walkState.activeViewMode === mode && walkState.activeFloor === floorNum) return;
+    walkState.activeViewMode = mode;
+    walkState.activeFloor = floorNum;
+    const targetView = mode === 'all' ? 'all' : String(floorNum);
+    if (key === 'ab2') {
+      if (ab2FloorView !== targetView) applyAB2FloorView(targetView, false);
+    } else if (key === 'dining') {
+      if (dhFloorView !== targetView) applyDHFloorView(targetView, false);
+    }
+  }
+
+  function getActiveIndoorRoute() {
+    if (currentBuildingKey === 'ab2') return ab2CurrentRoute;
+    if (currentBuildingKey === 'dining') return dhCurrentRoute;
+    return ab1CurrentRoute;
+  }
+
+  function startIndoorWalk() {
+    if (!window.isIndoorMode) return;
+    let route = getActiveIndoorRoute();
+    if (!route || !route.path || route.path.length < 2) {
+      computeIndoorRoute();
+      route = getActiveIndoorRoute();
+    }
+    if (!route || !route.path || route.path.length < 2) {
+      showToast('Select two different rooms to walk.');
+      return;
+    }
+
+    const timeline = buildIndoorWalkTimeline(currentBuildingKey, route);
+    if (!timeline) { showToast('Already at your destination.'); return; }
+
+    ensureWalkerAvatar();
+    camAnimPos = null; camAnimTarget = null;
+
+    // Save camera & floor view so Stop restores cleanly
+    walkState.savedCamPos = camera.position.clone();
+    walkState.savedCamTarget = controls.target.clone();
+    walkState.savedFloorView = currentBuildingKey === 'ab2' ? ab2FloorView : (currentBuildingKey === 'dining' ? dhFloorView : '0');
+
+    // Reset stacked floor gap (exploded view would distort stair/lift walk height)
+    if (currentBuildingKey === 'ab2' && ab2FloorView === 'exploded') applyAB2FloorView('all', false);
+    if (currentBuildingKey === 'dining' && dhFloorView === 'exploded') applyDHFloorView('all', false);
+
+    walkState.active = true;
+    walkState.paused = false;
+    walkState.arrived = false;
+    walkState.buildingKey = currentBuildingKey;
+    walkState.segments = timeline.segments;
+    walkState.totalDuration = timeline.totalDuration;
+    walkState.totalMeters = timeline.totalMeters;
+    walkState.progressTime = 0;
+    walkState.destLabel = timeline.destLabel;
+    walkState.activeFloor = null;
+    walkState.activeViewMode = null;
+    walkState.liftOverride = false;
+    walkState.arrivalPulseUntil = 0;
+    walkState.smoothCamPos = camera.position.clone();
+    walkState.smoothCamLook = controls.target.clone();
+    lastWalkElapsed = null;
+
+    document.body.classList.add('indoor-walking');
+    if (isIndoorMobile()) setIndoorMinimized(true);
+
+    const first = timeline.segments[0];
+    setWalkFloorVisibility(currentBuildingKey, first.type === 'walk' ? 'floor' : 'all', first.fromFloor);
+    const dVec = first.to.clone().sub(first.from);
+    if (dVec.lengthSq() > 1e-4) walkState.facingDir.copy(new THREE.Vector3(dVec.x, 0, dVec.z).normalize());
+
+    if (walkerAvatar) {
+      walkerAvatar.root.position.copy(first.from);
+      walkerAvatar.root.rotation.y = Math.atan2(walkState.facingDir.x, walkState.facingDir.z);
+      walkerAvatar.root.visible = walkState.camMode !== '1st';
+    }
+
+    updateWalkControlBarUI(first.label, 0, timeline.totalMeters);
+    showToast(`Walking to ${timeline.destLabel}...`);
+  }
+
+  function stopIndoorWalk(opts = {}) {
+    const restoreCam = opts.restoreCam !== false;
+    const hideAvatar = opts.hideAvatar !== false;
+    const wasActive = walkState.active || walkState.arrived;
+    const prevKey = walkState.buildingKey;
+    const prevView = walkState.savedFloorView;
+    const prevPos = walkState.savedCamPos;
+    const prevTarget = walkState.savedCamTarget;
+
+    walkState.active = false;
+    walkState.paused = false;
+    walkState.arrived = false;
+    walkState.liftOverride = false;
+    walkState.segments = [];
+    walkState.activeFloor = null;
+    walkState.activeViewMode = null;
+    walkState.smoothCamPos = null;
+    walkState.smoothCamLook = null;
+    lastWalkElapsed = null;
+
+    document.body.classList.remove('indoor-walking');
+    document.getElementById('indoor-walk-bar')?.classList.add('hidden');
+    if (walkerAvatar && hideAvatar) walkerAvatar.root.visible = false;
+
+    if (wasActive && restoreCam && window.isIndoorMode) {
+      if (prevKey === 'ab2' && prevView) applyAB2FloorView(prevView, false);
+      if (prevKey === 'dining' && prevView) applyDHFloorView(prevView, false);
+      if (prevPos && prevTarget) {
+        camAnimPos = prevPos.clone();
+        camAnimTarget = prevTarget.clone();
+      }
+    }
+    walkState.savedCamPos = null;
+    walkState.savedCamTarget = null;
+    walkState.savedFloorView = null;
+  }
+
+  function updateIndoorWalkFrame(elapsedSec, dt) {
+    if (!walkState.active && !walkState.arrived) return;
+    if (!window.isIndoorMode || walkState.buildingKey !== currentBuildingKey) {
+      stopIndoorWalk({ restoreCam: false, hideAvatar: true });
+      return;
+    }
+
+    // Arrival celebration pulse (keeps avatar standing at destination & frees OrbitControls)
+    if (walkState.arrived) {
+      if (walkerAvatar) {
+        walkerAvatar.root.visible = walkState.camMode !== '1st';
+        walkerAvatar.leftLeg.rotation.x = 0; walkerAvatar.rightLeg.rotation.x = 0;
+        walkerAvatar.leftArm.rotation.x = 0; walkerAvatar.rightArm.rotation.x = 0;
+        walkerAvatar.body.position.y = Math.sin(elapsedSec * 5) * 0.08;
+        const p = 1.15 + Math.sin(elapsedSec * 6.5) * 0.35;
+        walkerAvatar.ring.scale.set(p, p, 1);
+      }
+      if (elapsedSec < walkState.arrivalPulseUntil) {
+        const beacons = currentBuildingKey === 'ab2' ? ab2Beacons : (currentBuildingKey === 'dining' ? dhBeacons : ab1Beacons);
+        const destB = beacons.length ? beacons[beacons.length - 1] : null;
+        if (destB) {
+          const boost = 1.35 + Math.sin(elapsedSec * 9.0) * 0.45;
+          destB.ring.scale.set(boost, boost, 1);
+          destB.orb.scale.setScalar(1.2 + Math.sin(elapsedSec * 8.0) * 0.25);
+        }
+      }
+      return;
+    }
+
+    if (!walkState.paused) {
+      walkState.progressTime = Math.min(walkState.totalDuration, walkState.progressTime + dt * walkState.speedMult);
+    }
+
+    // Find current segment along timeline
+    let accT = 0, seg = walkState.segments[walkState.segments.length - 1], segT = 1, distDone = 0;
+    for (let i = 0; i < walkState.segments.length; i++) {
+      const s = walkState.segments[i];
+      if (walkState.progressTime <= accT + s.duration || i === walkState.segments.length - 1) {
+        seg = s;
+        segT = s.duration > 0 ? Math.max(0, Math.min(1, (walkState.progressTime - accT) / s.duration)) : 1;
+        distDone += s.dist * segT;
+        break;
+      }
+      accT += s.duration;
+      distDone += s.dist;
+    }
+
+    const pos = seg.from.clone().lerp(seg.to, segT);
+    const moveVec = new THREE.Vector3(seg.to.x - seg.from.x, 0, seg.to.z - seg.from.z);
+    if (moveVec.lengthSq() > 1e-4) {
+      const targetDir = moveVec.normalize();
+      walkState.facingDir.lerp(targetDir, Math.min(1, dt * 10)).normalize();
+    }
+
+    // Auto floor visibility focus so upper slabs NEVER block the walker!
+    const wantAll = seg.type === 'stairs' || seg.type === 'lift_wait' || seg.type === 'lift_ride' || seg.type === 'lift_exit';
+    setWalkFloorVisibility(currentBuildingKey, wantAll ? 'all' : 'floor', seg.toFloor);
+
+    // Sync glass Lift cabin directly with walker during elevator wait/ride/exit!
+    walkState.liftOverride = (seg.type === 'lift_wait' || seg.type === 'lift_ride' || seg.type === 'lift_exit');
+    if (walkState.liftOverride) {
+      if (currentBuildingKey === 'ab2' && ab2LiftCabin) ab2LiftCabin.position.y = pos.y + 1.9;
+      if (currentBuildingKey === 'dining' && dhLiftCabin) dhLiftCabin.position.y = pos.y + 1.9;
+    }
+
+    // Update 3D walker avatar pose & limb swing
+    if (walkerAvatar) {
+      walkerAvatar.root.visible = walkState.camMode !== '1st';
+      walkerAvatar.root.position.copy(pos);
+      walkerAvatar.root.rotation.y = Math.atan2(walkState.facingDir.x, walkState.facingDir.z);
+
+      const isMoving = !walkState.paused && (seg.type === 'walk' || seg.type === 'stairs');
+      if (isMoving) {
+        const phase = elapsedSec * (seg.type === 'stairs' ? 8.5 : 10.0) * (walkState.speedMult === 2 ? 1.35 : 1.0);
+        const swing = Math.sin(phase) * (seg.type === 'stairs' ? 0.62 : 0.55);
+        walkerAvatar.leftLeg.rotation.x = swing;
+        walkerAvatar.rightLeg.rotation.x = -swing;
+        walkerAvatar.leftArm.rotation.x = -swing * 0.8;
+        walkerAvatar.rightArm.rotation.x = swing * 0.8;
+        walkerAvatar.body.position.y = Math.abs(Math.cos(phase)) * (seg.type === 'stairs' ? 0.22 : 0.14);
+      } else {
+        walkerAvatar.leftLeg.rotation.x *= 0.8; walkerAvatar.rightLeg.rotation.x *= 0.8;
+        walkerAvatar.leftArm.rotation.x *= 0.8; walkerAvatar.rightArm.rotation.x *= 0.8;
+        walkerAvatar.body.position.y = 0;
+      }
+      const rPulse = 1 + Math.sin(elapsedSec * 5.0) * 0.14;
+      walkerAvatar.ring.scale.set(rPulse, rPulse, 1);
+    }
+
+    // Camera follow (smooth damping, 3rd-Person Follow or 1st-Person POV)
+    const worldPos = pos.clone().add(indoorRoot.position);
+    const fwd = walkState.facingDir;
+    let desiredCam, desiredLook;
+    if (walkState.camMode === '1st') {
+      desiredCam = worldPos.clone().add(new THREE.Vector3(0, 3.45, 0));
+      desiredLook = worldPos.clone().addScaledVector(fwd, 16).add(new THREE.Vector3(0, 2.75, 0));
+    } else {
+      desiredCam = worldPos.clone().addScaledVector(fwd, -15).add(new THREE.Vector3(0, 12.5, 0));
+      desiredLook = worldPos.clone().addScaledVector(fwd, 5.5).add(new THREE.Vector3(0, 2.2, 0));
+    }
+    const damp = 1 - Math.exp(-Math.max(0.01, dt) * (walkState.camMode === '1st' ? 6.5 : 4.2));
+    if (!walkState.smoothCamPos) walkState.smoothCamPos = camera.position.clone();
+    if (!walkState.smoothCamLook) walkState.smoothCamLook = controls.target.clone();
+    walkState.smoothCamPos.lerp(desiredCam, damp);
+    walkState.smoothCamLook.lerp(desiredLook, damp);
+    camera.position.copy(walkState.smoothCamPos);
+    controls.target.copy(walkState.smoothCamLook);
+
+    const pct = walkState.totalDuration > 0 ? walkState.progressTime / walkState.totalDuration : 1;
+    const remM = Math.max(0, walkState.totalMeters - distDone);
+    updateWalkControlBarUI(seg.label, pct, remM);
+
+    // Arrival!
+    if (walkState.progressTime >= walkState.totalDuration) {
+      walkState.active = false;
+      walkState.arrived = true;
+      walkState.liftOverride = false;
+      walkState.arrivalPulseUntil = elapsedSec + 3.0;
+      const destFloor = seg.toFloor;
+      if (currentBuildingKey === 'ab2') applyAB2FloorView(String(destFloor), false);
+      if (currentBuildingKey === 'dining') applyDHFloorView(String(destFloor), false);
+      updateWalkControlBarUI(`Arrived at ${walkState.destLabel}!`, 1, 0);
+      showToast(`Arrived at ${walkState.destLabel}!`);
+    }
+  }
+
   function enterIndoorMode(buildingKey = 'ab2') {
+    stopIndoorWalk({ restoreCam: false, hideAvatar: true });
     ensureIndoorScene();
     currentBuildingKey = buildingKey === 'ab1' ? 'ab1' : (buildingKey === 'dining' ? 'dining' : 'ab2');
     if (typeof stopRouteWalk === 'function') stopRouteWalk();
@@ -2752,6 +3249,7 @@
 
   function exitIndoorMode() {
     if (!window.isIndoorMode) return;
+    stopIndoorWalk({ restoreCam: false, hideAvatar: true });
     window.isIndoorMode = false;
     document.body.classList.remove('indoor-active');
     if (indoorRoot) indoorRoot.visible = false;
@@ -2772,6 +3270,9 @@
 
   function updateIndoorNav(elapsedSec) {
     if (!window.isIndoorMode) return;
+    const dt = lastWalkElapsed === null ? 0.016 : Math.min(0.08, Math.max(0.001, elapsedSec - lastWalkElapsed));
+    lastWalkElapsed = elapsedSec;
+
     const curve = currentBuildingKey === 'ab2' ? ab2AnimCurve : (currentBuildingKey === 'dining' ? dhAnimCurve : ab1AnimCurve);
     const chevrons = currentBuildingKey === 'ab2' ? ab2Chevrons : (currentBuildingKey === 'dining' ? dhChevrons : ab1Chevrons);
     if (curve && chevrons.length) {
@@ -2786,13 +3287,13 @@
       const pulse = 1 + Math.sin(elapsedSec * 3.8) * 0.2, bounce = Math.sin(elapsedSec * 4.2) * 0.4;
       beacons.forEach((b) => { b.ring.scale.set(pulse, pulse, 1); b.orb.position.y = b.baseY + bounce; });
     }
-    // Animated Lift cabin traveling smoothly F0 <-> F1 <-> F2 <-> F3 in AB-2
-    if (currentBuildingKey === 'ab2' && ab2LiftCabin && ab2ConnectorsGroup.visible) {
+    // Animated Lift cabin traveling smoothly F0 <-> F1 <-> F2 <-> F3 in AB-2 (paused while walker rides lift)
+    if (currentBuildingKey === 'ab2' && ab2LiftCabin && ab2ConnectorsGroup.visible && !walkState.liftOverride) {
       const totalH = getAB2FloorGap() * 3;
       ab2LiftCabin.position.y = 2.2 + ((Math.sin(elapsedSec * 0.48) * 0.5 + 0.5) * Math.max(2, totalH - 4.4));
     }
-    // Animated Lift cabin traveling smoothly F0 <-> F1 <-> F2 in Dining Hall
-    if (currentBuildingKey === 'dining' && dhLiftCabin && dhConnectorsGroup && dhConnectorsGroup.visible) {
+    // Animated Lift cabin traveling smoothly F0 <-> F1 <-> F2 in Dining Hall (paused while walker rides lift)
+    if (currentBuildingKey === 'dining' && dhLiftCabin && dhConnectorsGroup && dhConnectorsGroup.visible && !walkState.liftOverride) {
       const totalH = getDHFloorGap() * 2;
       dhLiftCabin.position.y = 2.2 + ((Math.sin(elapsedSec * 0.55) * 0.5 + 0.5) * Math.max(2, totalH - 4.4));
     }
@@ -2807,6 +3308,8 @@
         f.mesh.rotation.y = -a + Math.PI / 2;
       });
     }
+    // Indoor Walk Route avatar, stairs/lift sync & camera follow
+    updateIndoorWalkFrame(elapsedSec, dt);
   }
 
   function getActiveRoomMeshes() {
@@ -2916,6 +3419,26 @@
       updateIndoorSheetSummary();
       if (isIndoorMobile()) setIndoorMinimized(true);
     });
+    document.getElementById('indoor-walk-btn')?.addEventListener('click', startIndoorWalk);
+    document.getElementById('walk-btn-pause')?.addEventListener('click', () => {
+      if (!walkState.active) return;
+      walkState.paused = !walkState.paused;
+      updateWalkControlBarUI();
+    });
+    document.getElementById('walk-btn-cam')?.addEventListener('click', () => {
+      walkState.camMode = walkState.camMode === '3rd' ? '1st' : '3rd';
+      if (walkerAvatar) walkerAvatar.root.visible = walkState.camMode !== '1st' && (walkState.active || walkState.arrived);
+      updateWalkControlBarUI();
+      showToast(walkState.camMode === '1st' ? '1st-Person POV (Walk-Eye View)' : '3rd-Person Follow Camera');
+    });
+    document.getElementById('walk-btn-speed')?.addEventListener('click', () => {
+      walkState.speedMult = walkState.speedMult === 1 ? 2 : 1;
+      updateWalkControlBarUI();
+    });
+    document.getElementById('walk-btn-stop')?.addEventListener('click', () => {
+      stopIndoorWalk({ restoreCam: true, hideAvatar: true });
+      showToast('Indoor walk stopped');
+    });
     document.getElementById('btn-indoor-minimize')?.addEventListener('click', () => setIndoorMinimized(true));
     document.getElementById('btn-indoor-expand')?.addEventListener('click', () => setIndoorMinimized(false));
     document.getElementById('btn-indoor-min-exit')?.addEventListener('click', exitIndoorMode);
@@ -2948,6 +3471,9 @@
   window.applyAB2FloorView = applyAB2FloorView;
   window.applyDHFloorView = applyDHFloorView;
   window.computeIndoorRoute = computeIndoorRoute;
+  window.startIndoorWalk = startIndoorWalk;
+  window.stopIndoorWalk = stopIndoorWalk;
+  window.buildIndoorWalkTimeline = buildIndoorWalkTimeline;
   window.updateIndoorNav = updateIndoorNav;
   window.syncIndoorLighting = syncIndoorLighting;
   window.findAB2Path = findAB2Path;

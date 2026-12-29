@@ -103,6 +103,33 @@
       display: none !important;
     }
 
+    /* Floating Indoor Walk Route Control Bar (Desktop + Mobile) */
+    #indoor-walk-bar {
+      background: rgba(11, 18, 32, 0.94) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.16);
+    }
+
+    body.indoor-walking #indoor-panel.indoor-minimized {
+      bottom: auto !important;
+      top: 16px !important;
+    }
+
+    @media (max-width: 768px) {
+      #indoor-walk-bar {
+        bottom: 10px !important;
+        width: calc(100vw - 16px) !important;
+        padding: 0.55rem 0.7rem !important;
+        border-radius: 16px !important;
+      }
+      body.indoor-walking #indoor-panel.indoor-minimized {
+        top: 56px !important;
+        bottom: auto !important;
+        left: 10px !important;
+      }
+    }
+
     /* Mobile-only elements hidden on desktop (> 768px) */
     .mobile-sheet-handle,
     #mobile-indoor-exit {
