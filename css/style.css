@@ -35,11 +35,23 @@
     #top-controls,
     #nav-drawer,
     #indoor-panel,
+    #cross-nav-panel,
     #info-card {
-      background: rgba(11, 18, 32, 0.92) !important;
+      background: rgba(11, 18, 32, 0.94) !important;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-color: rgba(148, 163, 184, 0.28) !important;
+    }
+
+    @media (max-width: 768px) {
+      #cross-nav-panel {
+        top: auto !important;
+        bottom: 10px !important;
+        left: 8px !important;
+        right: 8px !important;
+        width: auto !important;
+        max-height: 75vh !important;
+      }
     }
 
     #indoor-panel .ab2-floor-btn,

@@ -1267,24 +1267,34 @@
   }
 
   // =========================================================================
-  // ACADEMIC BLOCK - 1 (Ground Floor / Floor 0) — EXACT REFERENCE DIORAMA
+  // ACADEMIC BLOCK - 1 (2 Floors: Ground F0 + 1st Floor F1 with Double-Height Open Voids!)
   // Portrait slab: W=96 (X: -48..+48), D=158 (Z: -79..+79)
-  // Signature features: Green Lawn Courtyard, Glowing Aquarium with animated
+  // Signature F0 features: Green Lawn Courtyard, Glowing Aquarium with animated
   // 3D fish, 2 detailed Table Tennis tables, Frosted Glass Staff Rooms & Lift,
-  // AB 101-106, SW Utilities (Water/Boys/Girls), NE Steps/Exit, W Main Entrance.
+  // AB 101-106, Mid-West Utilities, NE Steps/Exit, SW Main Entrance.
+  // Signature F1 features: AA 101-106, AA 105 ECE Lab, Staff 3 & 4, Study Room,
+  // Mid-West Utilities, TRUE open Courtyard & Table Tennis double-height voids!
   // Outdoor connectors: ['J_AB1_WEST', 'R11_01', 'J_AB1_SOUTH']
   // =========================================================================
   const AB1_GF_W = 96;
   const AB1_GF_D = 158;
   const AB1_GF_WALL_H = 5.6;
+  const AB1_STACK_GAP = 16;
+  const AB1_EXPLODED_GAP = 44;
   const AB1_OUTDOOR_CONNECTORS = ['J_AB1_WEST', 'R11_01', 'J_AB1_SOUTH'];
 
+  let ab1FloorView = 'all'; // 'all' | '0' | '1' | 'exploded'
+  let ab1ConnectorsGroup = null;
+  let ab1LiftCabin = null;
   let ab1RoomMeshes = [];
   let ab1FishList = [];
   let ab1AquaGlowMat = null;
   let ab1CorridorMat = null;
+  let ab1EceLedMat = null;
   let ab1WarmLights = [];
   let ab1Beacons = [];
+  let ab1VoidTags = new Map();
+  let ab1FloorBadges = new Map();
   let ab1FishTankLight = null;
   let ab1SkylightLight = null;
 
@@ -1316,8 +1326,34 @@
     { id: 'ab1_105',       floor: 0, label: 'AB 105 (Lab)',     icon: '💻', cx: 18,   cz: 71,   w: 58, d: 14, color: '#ea580c', nightColor: '#542108', accent: '#f97316', type: 'lab' },
   ];
 
-  // Connected indoor graph for AB-1 Ground Floor (all doorways, passages, stairs, lift & exits)
+  const AB1_F1_ROOMS = [
+    // North Edge (directly above AB 106 Seminar & NE Steps)
+    { id: 'ab1f1_103',      floor: 1, label: 'AA 103',               icon: '🎓', cx: -8,   cz: -71,  w: 76, d: 14, color: '#64748b', nightColor: '#283548', accent: '#94a3b8', type: 'classroom_h', doorXs: [-24] },
+    { id: 'ab1f1_steps_ne', floor: 1, label: 'NE Steps (A)',         icon: '▤',  cx: 36.5, cz: -71,  w: 13, d: 12, color: '#94a3b8', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    // West Wing (AA 102 + Mid-West Utilities aligned above Ground Floor + AA 101)
+    { id: 'ab1f1_102',      floor: 1, label: 'AA 102',               icon: '🎓', cx: -39,  cz: -41,  w: 16, d: 34, color: '#b45309', nightColor: '#4f2607', accent: '#f59e0b', type: 'classroom', open: 'E', doorZs: [-51, -31] },
+    { id: 'ab1f1_water',    floor: 1, label: 'Drinking Water (F1)',  icon: '💧', cx: -39,  cz: -17.5,w: 16, d: 9,  color: '#475569', nightColor: '#1e293b', accent: '#38bdf8', type: 'water' },
+    { id: 'ab1f1_boys_wc',  floor: 1, label: 'Boys Washroom (F1)',   icon: '♂',  cx: -39,  cz: -6.5, w: 16, d: 12, color: '#cbd5e1', nightColor: '#2a3547', accent: '#60a5fa', type: 'restroom_m' },
+    { id: 'ab1f1_girls_wc', floor: 1, label: 'Girls Washroom (F1)',  icon: '♀',  cx: -39,  cz: 6,    w: 16, d: 12, color: '#e2b6c2', nightColor: '#4a2632', accent: '#f472b6', type: 'restroom_f' },
+    { id: 'ab1f1_101',      floor: 1, label: 'AA 101',               icon: '🎓', cx: -39,  cz: 35,   w: 16, d: 40, color: '#334155', nightColor: '#1e293b', accent: '#94a3b8', type: 'classroom', open: 'E', doorZs: [22] },
+    // Center Spine (North Courtyard Void Z:-58..-22 & South TT Atrium Void Z:+28..+54!)
+    { id: 'ab1f1_staff3',   floor: 1, label: 'Staff Room 3',         icon: '💼', cx: 1,    cz: -16,  w: 32, d: 10, color: '#dc2626', nightColor: '#521317', accent: '#f87171', type: 'office' },
+    { id: 'ab1f1_staff4',   floor: 1, label: 'Staff Room 4',         icon: '💼', cx: 1,    cz: 4,    w: 32, d: 10, color: '#db2777', nightColor: '#501334', accent: '#f472b6', type: 'office' },
+    { id: 'ab1f1_lift',     floor: 1, label: 'Lift (Elevator)',      icon: '⇅',  cx: -8,   cz: 22,   w: 14, d: 10, color: '#bae6fd', nightColor: '#1e3a5f', accent: '#38bdf8', type: 'lift' },
+    { id: 'ab1f1_steps_c',  floor: 1, label: 'Central Steps (B)',    icon: '▤',  cx: 8.5,  cz: 22,   w: 17, d: 10, color: '#cbd5e1', nightColor: '#334155', accent: '#f59e0b', type: 'stairs' },
+    // East Wing
+    { id: 'ab1f1_104',      floor: 1, label: 'AA 104',               icon: '🎓', cx: 39,   cz: -39,  w: 16, d: 34, color: '#92400e', nightColor: '#451f07', accent: '#d97706', type: 'classroom', open: 'W', doorZs: [-50] },
+    { id: 'ab1f1_105',      floor: 1, label: 'AA 105 ECE Lab',       icon: '⚡', cx: 39,   cz: 19,   w: 16, d: 52, color: '#0f766e', nightColor: '#0c3f3b', accent: '#2dd4bf', type: 'ece_lab', open: 'W', doorZs: [5, 38] },
+    // South Edge
+    { id: 'ab1f1_study',    floor: 1, label: 'Study / Activity Room',icon: '📚', cx: -28,  cz: 71,   w: 36, d: 14, color: '#065f46', nightColor: '#063d2d', accent: '#34d399', type: 'study_room', doorXs: [-24] },
+    { id: 'ab1f1_106',      floor: 1, label: 'AA 106',               icon: '🎓', cx: 18,   cz: 71,   w: 58, d: 14, color: '#d97706', nightColor: '#522c07', accent: '#f59e0b', type: 'classroom_h', doorXs: [24] },
+  ];
+
+  const AB1_ALL_ROOMS = AB1_ROOMS.concat(AB1_F1_ROOMS);
+
+  // Connected indoor graph for AB-1 Ground Floor + 1st Floor (strict isTransit flags!)
   const AB1_NODES = {
+    // --- FLOOR 0 ---
     // North corridor
     a1_nw:      { floor: 0, xz: [-24, -60], isTransit: true },
     a1_n_mid:   { floor: 0, xz: [1, -60], isTransit: true },
@@ -1369,60 +1405,128 @@
     ab1_103:       { floor: 0, xz: [39, -39], isTransit: false },
     ab1_104:       { floor: 0, xz: [39, 19], isTransit: false },
     ab1_105:       { floor: 0, xz: [18, 71], isTransit: false },
+
+    // --- FLOOR 1 (Perimeter corridors around Courtyard & Table Tennis open voids!) ---
+    a1f1_nw:       { floor: 1, xz: [-24, -60], isTransit: true },
+    a1f1_ne:       { floor: 1, xz: [24, -60], isTransit: true },
+    a1f1_ne_steps: { floor: 1, xz: [36.5, -60], isTransit: true },
+    a1f1_w_102n:   { floor: 1, xz: [-24, -51], isTransit: true },
+    a1f1_w_102s:   { floor: 1, xz: [-24, -31], isTransit: true },
+    a1f1_w_wat:    { floor: 1, xz: [-24, -17.5], isTransit: true },
+    a1f1_w_x1:     { floor: 1, xz: [-24, -6.5], isTransit: true },
+    a1f1_w_grl:    { floor: 1, xz: [-24, 6], isTransit: true },
+    a1f1_w_x2:     { floor: 1, xz: [-24, 13], isTransit: true },
+    a1f1_w_lift:   { floor: 1, xz: [-24, 22], isTransit: true },
+    a1f1_sw:       { floor: 1, xz: [-24, 59], isTransit: true },
+    a1f1_e_104:    { floor: 1, xz: [24, -50], isTransit: true },
+    a1f1_e_st3:    { floor: 1, xz: [24, -16], isTransit: true },
+    a1f1_e_x1:     { floor: 1, xz: [24, -6.5], isTransit: true },
+    a1f1_e_105n:   { floor: 1, xz: [24, 5], isTransit: true },
+    a1f1_e_x2:     { floor: 1, xz: [24, 13], isTransit: true },
+    a1f1_e_st:     { floor: 1, xz: [24, 22], isTransit: true },
+    a1f1_e_105s:   { floor: 1, xz: [24, 38], isTransit: true },
+    a1f1_se:       { floor: 1, xz: [24, 59], isTransit: true },
+    a1f1_x1_c:     { floor: 1, xz: [1, -6.5], isTransit: true },
+    a1f1_x2_c:     { floor: 1, xz: [1, 13], isTransit: true },
+    // Floor 1 room nodes
+    ab1f1_103:      { floor: 1, xz: [-8, -71], isTransit: false },
+    ab1f1_steps_ne: { floor: 1, xz: [36.5, -71], isTransit: true },
+    ab1f1_102:      { floor: 1, xz: [-39, -41], isTransit: false },
+    ab1f1_water:    { floor: 1, xz: [-39, -17.5], isTransit: false },
+    ab1f1_boys_wc:  { floor: 1, xz: [-39, -6.5], isTransit: false },
+    ab1f1_girls_wc: { floor: 1, xz: [-39, 6], isTransit: false },
+    ab1f1_101:      { floor: 1, xz: [-39, 35], isTransit: false },
+    ab1f1_staff3:   { floor: 1, xz: [1, -16], isTransit: false },
+    ab1f1_staff4:   { floor: 1, xz: [1, 4], isTransit: false },
+    ab1f1_lift:     { floor: 1, xz: [-8, 22], isTransit: true },
+    ab1f1_steps_c:  { floor: 1, xz: [8.5, 22], isTransit: true },
+    ab1f1_104:      { floor: 1, xz: [39, -39], isTransit: false },
+    ab1f1_105:      { floor: 1, xz: [39, 19], isTransit: false },
+    ab1f1_study:    { floor: 1, xz: [-28, 71], isTransit: false },
+    ab1f1_106:      { floor: 1, xz: [18, 71], isTransit: false },
   };
 
   // [a, b, isStairsOnly?]
   const AB1_EDGES = [
-    // North corridor
+    // Floor 0 corridors
     ['a1_nw','a1_n_mid'], ['a1_n_mid','a1_n_106e'], ['a1_n_106e','a1_ne'],
-    // West corridor
     ['a1_nw','a1_w_101'], ['a1_w_101','a1_w_wat'], ['a1_w_wat','a1_w_x1'],
     ['a1_w_x1','a1_w_grl'], ['a1_w_grl','a1_w_x2'], ['a1_w_x2','a1_w_lift'],
     ['a1_w_lift','a1_w_102n'], ['a1_w_102n','a1_w_tt'], ['a1_w_tt','a1_w_102s'], ['a1_w_102s','a1_sw'],
-    // East corridor
     ['a1_ne','a1_e_103'], ['a1_e_103','a1_e_pass'], ['a1_e_pass','a1_e_x1'],
     ['a1_e_x1','a1_e_104'], ['a1_e_104','a1_e_x2'], ['a1_e_x2','a1_e_st'],
     ['a1_e_st','a1_e_tt'], ['a1_e_tt','a1_se'],
-    // Cross corridors
     ['a1_w_x1','a1_x1_c'], ['a1_x1_c','a1_e_x1'],
     ['a1_w_x2','a1_x2_c'], ['a1_x2_c','a1_e_x2'],
-    // South corridor
     ['a1_sw','a1_s_105'], ['a1_s_105','a1_se'],
-    // Room connections
+    // Floor 0 rooms
     ['ab1_106','a1_nw'], ['ab1_106','a1_n_106e'],
     ['ab1_steps_ne','a1_ne_steps'], ['a1_ne_steps','a1_ne'], ['ab1_exit_ne','a1_ne_steps'],
-    ['ab1_101','a1_w_101'],
-    ['ab1_water','a1_w_wat'],
-    ['ab1_boys_wc','a1_w_x1'],
-    ['ab1_girls_wc','a1_w_grl'],
-    ['ab1_102','a1_w_102n'], ['ab1_102','a1_w_102s'],
-    ['ab1_entry_w','a1_sw'], ['ab1_entry_w','a1_s_105'],
-    ['ab1_courtyard','a1_n_mid'],
-    ['ab1_staff1','a1_w_wat'], ['ab1_staff1','a1_e_pass'], ['ab1_staff1','a1_x1_c'],
-    ['ab1_fishtank','a1_w_grl'], ['ab1_fishtank','a1_x2_c'],
-    ['ab1_staff2','a1_x1_c'], ['ab1_staff2','a1_e_104'],
-    ['ab1_lift','a1_w_lift'],
-    ['ab1_steps_c','a1_e_st'], ['ab1_steps_c','a1_x2_c'],
+    ['ab1_101','a1_w_101'], ['ab1_water','a1_w_wat'], ['ab1_boys_wc','a1_w_x1'], ['ab1_girls_wc','a1_w_grl'],
+    ['ab1_102','a1_w_102n'], ['ab1_102','a1_w_102s'], ['ab1_entry_w','a1_sw'], ['ab1_entry_w','a1_s_105'],
+    ['ab1_courtyard','a1_n_mid'], ['ab1_staff1','a1_w_wat'], ['ab1_staff1','a1_e_pass'], ['ab1_staff1','a1_x1_c'],
+    ['ab1_fishtank','a1_w_grl'], ['ab1_fishtank','a1_x2_c'], ['ab1_staff2','a1_x1_c'], ['ab1_staff2','a1_e_104'],
+    ['ab1_lift','a1_w_lift'], ['ab1_steps_c','a1_e_st'], ['ab1_steps_c','a1_x2_c'],
     ['ab1_tt_area','a1_w_tt'], ['ab1_tt_area','a1_e_tt'], ['ab1_tt_area','a1_s_105'],
-    ['ab1_103','a1_e_103'], ['ab1_104','a1_e_104'],
-    ['ab1_105','a1_s_105'],
+    ['ab1_103','a1_e_103'], ['ab1_104','a1_e_104'], ['ab1_105','a1_s_105'],
+
+    // === 3 VERTICAL CONNECTORS (F0 <-> F1) ===
+    ['ab1_steps_ne', 'ab1f1_steps_ne', true],   // NE Steps (A)
+    ['ab1_steps_c',  'ab1f1_steps_c',  true],   // Central Steps (B)
+    ['ab1_lift',     'ab1f1_lift',     false],  // Glass Lift (accessible!)
+
+    // Floor 1 corridors
+    ['a1f1_nw','a1f1_ne'], ['a1f1_ne','a1f1_ne_steps'],
+    ['a1f1_nw','a1f1_w_102n'], ['a1f1_w_102n','a1f1_w_102s'], ['a1f1_w_102s','a1f1_w_wat'], ['a1f1_w_wat','a1f1_w_x1'],
+    ['a1f1_w_x1','a1f1_w_grl'], ['a1f1_w_grl','a1f1_w_x2'], ['a1f1_w_x2','a1f1_w_lift'], ['a1f1_w_lift','a1f1_sw'],
+    ['a1f1_ne','a1f1_e_104'], ['a1f1_e_104','a1f1_e_st3'], ['a1f1_e_st3','a1f1_e_x1'],
+    ['a1f1_e_x1','a1f1_e_105n'], ['a1f1_e_105n','a1f1_e_x2'], ['a1f1_e_x2','a1f1_e_st'],
+    ['a1f1_e_st','a1f1_e_105s'], ['a1f1_e_105s','a1f1_se'],
+    ['a1f1_w_x1','a1f1_x1_c'], ['a1f1_x1_c','a1f1_e_x1'],
+    ['a1f1_w_x2','a1f1_x2_c'], ['a1f1_x2_c','a1f1_e_x2'],
+    ['a1f1_sw','a1f1_se'],
+    // Floor 1 rooms (leaf connections only outside doorways!)
+    ['ab1f1_103','a1f1_nw'], ['ab1f1_steps_ne','a1f1_ne_steps'],
+    ['ab1f1_102','a1f1_w_102n'], ['ab1f1_102','a1f1_w_102s'],
+    ['ab1f1_water','a1f1_w_wat'], ['ab1f1_boys_wc','a1f1_w_x1'], ['ab1f1_girls_wc','a1f1_w_grl'],
+    ['ab1f1_101','a1f1_w_lift'],
+    ['ab1f1_staff3','a1f1_w_wat'], ['ab1f1_staff3','a1f1_e_st3'], ['ab1f1_staff3','a1f1_x1_c'],
+    ['ab1f1_staff4','a1f1_x1_c'], ['ab1f1_staff4','a1f1_e_105n'],
+    ['ab1f1_lift','a1f1_w_lift'], ['ab1f1_steps_c','a1f1_e_st'], ['ab1f1_steps_c','a1f1_x2_c'],
+    ['ab1f1_104','a1f1_e_104'], ['ab1f1_105','a1f1_e_105n'], ['ab1f1_105','a1f1_e_105s'],
+    ['ab1f1_study','a1f1_sw'], ['ab1f1_106','a1f1_se'],
   ];
 
   const AB1_ADJ = new Map();
   Object.keys(AB1_NODES).forEach((i) => AB1_ADJ.set(i, []));
   AB1_EDGES.forEach(([a, b, isStairs]) => {
     const na = AB1_NODES[a], nb = AB1_NODES[b];
-    const w = Math.hypot(na.xz[0] - nb.xz[0], na.xz[1] - nb.xz[1]);
+    const dy = na.floor === nb.floor ? 0 : 18;
+    const w = Math.hypot(na.xz[0] - nb.xz[0], dy, na.xz[1] - nb.xz[1]);
     AB1_ADJ.get(a).push({ id: b, w, isStairs: Boolean(isStairs) });
     AB1_ADJ.get(b).push({ id: a, w, isStairs: Boolean(isStairs) });
   });
 
   const AB1_NAMES = {};
-  AB1_ROOMS.forEach((r) => { AB1_NAMES[r.id] = r.label; });
+  AB1_ALL_ROOMS.forEach((r) => { AB1_NAMES[r.id] = `${r.floor === 0 ? 'G' : 'F1'} ${r.label}`; });
 
-  function findAB1Path(s, e, stepFree = false) {
+  function getAB1FloorGap() {
+    return ab1FloorView === 'exploded' ? AB1_EXPLODED_GAP : AB1_STACK_GAP;
+  }
+
+  function getAB1FloorY(floorNum) {
+    return floorNum * getAB1FloorGap();
+  }
+
+  function getAB1ConnectorName(id) {
+    if (id.includes('lift')) return 'Lift (Elevator)';
+    if (id.includes('steps_ne')) return 'NE Steps (A)';
+    return 'Central Steps (B)';
+  }
+
+  function findAB1Path(s, e, liftOnly = false) {
     if (!AB1_NODES[s] || !AB1_NODES[e]) return null;
-    if (s === e) return { path: [s], distance: 0, crossFloor: false, usesStairs: false };
+    if (s === e) return { path: [s], distance: 0, crossFloor: false, connector: null, transitions: [] };
     const dist = new Map(), prev = new Map(), vis = new Set(), pq = [{ id: s, d: 0 }];
     Object.keys(AB1_NODES).forEach((i) => dist.set(i, Infinity));
     dist.set(s, 0);
@@ -1433,7 +1537,7 @@
       vis.add(c);
       if (c === e) break;
       (AB1_ADJ.get(c) || []).forEach((ed) => {
-        if (stepFree && ed.isStairs) return;
+        if (liftOnly && ed.isStairs) return;
         // STRICT NO PASS-THROUGH RULE: never cut through an unrelated room!
         if (ed.id !== e && !AB1_NODES[ed.id].isTransit) return;
         if (!vis.has(ed.id) && dist.get(c) + ed.w < dist.get(ed.id)) {
@@ -1447,20 +1551,32 @@
     const path = [];
     let cur = e;
     while (cur) { path.unshift(cur); cur = prev.get(cur); }
-    return { path, distance: dist.get(e), crossFloor: false, usesStairs: false };
+    const floorSet = new Set(path.map((i) => AB1_NODES[i].floor));
+    const transitions = [];
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i], b = path[i + 1];
+      if (AB1_NODES[a].floor !== AB1_NODES[b].floor) {
+        transitions.push({ fromFloor: AB1_NODES[a].floor, toFloor: AB1_NODES[b].floor, connector: getAB1ConnectorName(a) });
+      }
+    }
+    return { path, distance: dist.get(e), crossFloor: floorSet.size > 1, connector: transitions.length ? transitions[0].connector : null, transitions };
   }
 
   function buildAB1Directions(res) {
     if (!res || res.path.length < 2) return ['You are already at your destination.'];
     const sLabel = AB1_NAMES[res.path[0]] || res.path[0];
     const eLabel = AB1_NAMES[res.path[res.path.length - 1]] || res.path[res.path.length - 1];
+    const startF = AB1_NODES[res.path[0]].floor;
+    const endF = AB1_NODES[res.path[res.path.length - 1]].floor;
     const steps = [`Start at ${sLabel}.`];
-    const midHighlights = [];
-    res.path.slice(1, -1).forEach((id) => {
-      if (AB1_NAMES[id] && !midHighlights.includes(AB1_NAMES[id])) midHighlights.push(AB1_NAMES[id]);
-    });
-    if (midHighlights.length) steps.push(`Pass near ${midHighlights.slice(0, 3).join(', ')}.`);
-    else steps.push('Follow the glowing cyan corridor path.');
+    if (res.crossFloor && res.transitions && res.transitions.length) {
+      const tr = res.transitions[0];
+      steps.push(`Walk along the ${startF === 0 ? 'Ground Floor' : '1st Floor'} corridor to ${tr.connector}.`);
+      steps.push(`Take ${tr.connector} ${tr.toFloor > tr.fromFloor ? 'up' : 'down'} to ${tr.toFloor === 0 ? 'Ground Floor' : '1st Floor'}.`);
+      steps.push(`Follow the ${endF === 0 ? 'Ground Floor' : '1st Floor'} corridor to your destination.`);
+    } else {
+      steps.push(`Walk along the ${startF === 0 ? 'Ground Floor' : '1st Floor'} corridor following the glowing path.`);
+    }
     steps.push(`Arrive at ${eLabel}.`);
     return steps;
   }
@@ -1745,6 +1861,170 @@
     badge.position.set(AB1_GF_W / 2 + 24, 3.0, -6);
     ab1Group.add(badge);
 
+    // Wrap existing Ground Floor contents into ab1Floor0
+    ab1Floor0 = new THREE.Group();
+    const f0Children = ab1Group.children.slice();
+    f0Children.forEach((ch) => ab1Group.remove(ch));
+    f0Children.forEach((ch) => ab1Floor0.add(ch));
+    ab1Group.add(ab1Floor0);
+
+    // Build AB-1 Floor 1 WITH TRUE DOUBLE-HEIGHT OPEN VOIDS (Courtyard & Table Tennis!)
+    ab1Floor1 = new THREE.Group();
+    ab1EceLedMat = new THREE.MeshStandardMaterial({ color: '#2dd4bf', emissive: '#14b8a6', emissiveIntensity: 0.9, roughness: 0.2 });
+    const f1SlabMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.65, metalness: 0.2 });
+    const addF1Slab = (cx, cz, w, d) => {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(w, 1.4, d), f1SlabMat);
+      s.position.set(cx, -0.7, cz); ab1Floor1.add(s);
+      const cf = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.2, d - 0.2), ab1CorridorMat);
+      cf.rotation.x = -Math.PI / 2; cf.position.set(cx, 0.08, cz); ab1Floor1.add(cf);
+      const r = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.1, 1.45, d + 0.1)), new THREE.LineBasicMaterial({ color: '#818cf8', transparent: true, opacity: 0.82 }));
+      r.position.set(cx, -0.7, cz); ab1Floor1.add(r);
+    };
+    addF1Slab(0, -68.5, AB1_GF_W + 2, 21);    // North strip
+    addF1Slab(-32, -2, 34, 116);              // West strip
+    addF1Slab(33, -2, 32, 116);               // East strip
+    addF1Slab(0, 66.5, AB1_GF_W + 2, 25);     // South strip (Z:54..79)
+    addF1Slab(1, 3, 32, 50);                  // Center spine ONLY (Staff 3, Staff 4, Lift, Steps B)
+
+    const addF1Wall = (px, pz, sx, sz, h = AB1_GF_WALL_H, mat = wallMat) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, h, sz), mat);
+      m.position.set(px, h / 2, pz); ab1Floor1.add(m);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.08, 0.28, sz + 0.08), wallCapMat);
+      cap.position.set(px, h + 0.12, pz); ab1Floor1.add(cap);
+    };
+    const addF1Glass = (px, pz, sx, sz, h = 3.2) => {
+      const g = new THREE.Mesh(new THREE.BoxGeometry(sx, h, sz), glassMat);
+      g.position.set(px, h / 2, pz); ab1Floor1.add(g);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.12, 0.22, sz + 0.12), steelMat);
+      rail.position.set(px, h + 0.05, pz); ab1Floor1.add(rail);
+    };
+
+    // Tempered glass balcony railings around BOTH double-height open voids!
+    // 1) North Courtyard Void (X:-15..17, Z:-58..-22)
+    addF1Glass(1, -58, 32, 0.35, 3.0);
+    addF1Glass(1, -22, 32, 0.35, 3.0);
+    addF1Glass(-15, -40, 0.35, 36, 3.0);
+    addF1Glass(17, -40, 0.35, 36, 3.0);
+    // 2) South Table Tennis Atrium Void (X:-15..17, Z:+28..+54)
+    addF1Glass(1, 28, 32, 0.35, 3.0);
+    addF1Glass(1, 54, 32, 0.35, 3.0);
+    addF1Glass(-15, 41, 0.35, 26, 3.0);
+    addF1Glass(17, 41, 0.35, 26, 3.0);
+
+    const f1VoidTagN = createIconPillSprite('OPEN TO COURTYARD', '↓', '#4ade80', 22, 3.6, 'rgba(6, 78, 59, 0.82)');
+    f1VoidTagN.position.set(1, 1.8, -40); ab1Floor1.add(f1VoidTagN);
+    const f1VoidTagS = createIconPillSprite('OPEN TO TABLE TENNIS', '↓', '#fbbf24', 24, 3.6, 'rgba(120, 53, 15, 0.82)');
+    f1VoidTagS.position.set(1, 1.8, 41); ab1Floor1.add(f1VoidTagS);
+    ab1VoidTags.set('n', f1VoidTagN); ab1VoidTags.set('s', f1VoidTagS);
+
+    // Perimeter cutaway walls on Floor 1
+    addF1Wall(0, -AB1_GF_D / 2, AB1_GF_W, 0.85);
+    addF1Wall(0, AB1_GF_D / 2, AB1_GF_W, 0.85);
+    addF1Wall(-AB1_GF_W / 2, 0, 0.85, AB1_GF_D);
+    addF1Wall(AB1_GF_W / 2, 0, 0.85, AB1_GF_D);
+
+    const f1Desks = [], f1Chairs = [], f1EceUnits = [], f1EceLeds = [], f1Coolers = [];
+    AB1_F1_ROOMS.forEach((r) => {
+      const mat = new THREE.MeshStandardMaterial({ color: isNightMode ? r.nightColor : r.color, roughness: 0.65, metalness: 0.08 });
+      const tile = new THREE.Mesh(new THREE.PlaneGeometry(r.w, r.d), mat);
+      tile.rotation.x = -Math.PI / 2; tile.position.set(r.cx, 0.16, r.cz);
+      tile.userData = { room: r, dayColor: r.color, nightColor: r.nightColor, baseMat: mat };
+      ab1Floor1.add(tile); ab1RoomMeshes.push(tile);
+
+      const border = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w, 0.08, r.d)), new THREE.LineBasicMaterial({ color: r.accent, transparent: true, opacity: 0.6 }));
+      border.position.set(r.cx, 0.2, r.cz); ab1Floor1.add(border);
+
+      const hw = r.w / 2, hd = r.d / 2, t = 0.72;
+      if (r.type === 'classroom' || r.type === 'ece_lab') {
+        addF1Wall(r.cx, r.cz - hd, r.w, t);
+        addF1Wall(r.cx, r.cz + hd, r.w, t);
+        const wallX = r.open === 'E' ? r.cx + hw : r.cx - hw;
+        const doors = (r.doorZs || []).slice().sort((a, b) => a - b);
+        let cur = r.cz - hd;
+        doors.forEach((dz) => {
+          if (dz - 2.6 > cur) addF1Glass(wallX, (cur + dz - 2.6) / 2, 0.42, dz - 2.6 - cur, 4.3);
+          cur = dz + 2.6;
+        });
+        if (r.cz + hd > cur) addF1Glass(wallX, (cur + r.cz + hd) / 2, 0.42, r.cz + hd - cur, 4.3);
+        const board = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.0, 0.25), whiteMat);
+        board.position.set(r.cx, 2.9, r.cz - hd + 0.7); ab1Floor1.add(board);
+
+        const rows = Math.max(3, Math.floor((r.d - 10) / 6.4));
+        for (let i = 0; i < rows; i++) {
+          const rz = r.cz - hd + 8 + i * 6.2;
+          [-3.2, 3.2].forEach((dx) => {
+            f1Desks.push({ x: r.cx + dx, y: 0.9, z: rz, sx: 4.1, sy: 0.35, sz: 1.8 });
+            f1Chairs.push({ x: r.cx + dx, y: 0.65, z: rz + 1.45, sx: 2.0, sy: 1.0, sz: 0.85 });
+            if (r.type === 'ece_lab') {
+              // Oscilloscope / breadboard tabletop bench prop + glowing LED indicator
+              f1EceUnits.push({ x: r.cx + dx, y: 1.48, z: rz - 0.3, sx: 1.6, sy: 0.8, sz: 0.95 });
+              f1EceLeds.push({ x: r.cx + dx + 0.45, y: 1.65, z: rz + 0.2, sx: 0.22, sy: 0.22, sz: 0.12 });
+            }
+          });
+        }
+      } else if (r.type === 'classroom_h' || r.type === 'study_room') {
+        addF1Wall(r.cx - hw, r.cz, t, r.d); addF1Wall(r.cx + hw, r.cz, t, r.d);
+        const edgeZ = r.cz < 0 ? r.cz + hd : r.cz - hd;
+        const doors = (r.doorXs || []).slice().sort((a, b) => a - b);
+        let cur = r.cx - hw;
+        doors.forEach((dx) => {
+          if (dx - 2.8 > cur) addF1Glass((cur + dx - 2.8) / 2, edgeZ, dx - 2.8 - cur, 0.42, 4.3);
+          cur = dx + 2.8;
+        });
+        if (r.cx + hw > cur) addF1Glass((cur + r.cx + hw) / 2, edgeZ, r.cx + hw - cur, 0.42, 4.3);
+        const slots = r.w > 50 ? [-22, -8, 6, 20] : [-10, 0, 10];
+        slots.forEach((dx) => {
+          f1Desks.push({ x: r.cx + dx, y: 0.9, z: r.cz - 1.2, sx: 6.8, sy: 0.35, sz: 2.0 });
+          f1Chairs.push({ x: r.cx + dx, y: 0.65, z: r.cz + 1.2, sx: 3.4, sy: 1.0, sz: 0.85 });
+        });
+        if (r.type === 'study_room') {
+          f1Coolers.push({ x: r.cx - hw + 2.4, y: 1.9, z: r.cz + 2.2, sx: 2.2, sy: 3.5, sz: 6.0 });
+        }
+      } else if (r.type === 'office') {
+        addF1Glass(r.cx, r.cz - hd, r.w, 0.35, 4.0);
+        addF1Glass(r.cx, r.cz + hd, r.w, 0.35, 4.0);
+        [-10, 0, 10].forEach((dx) => {
+          f1Desks.push({ x: r.cx + dx, y: 0.9, z: r.cz, sx: 4.8, sy: 0.4, sz: 2.3 });
+          f1Chairs.push({ x: r.cx + dx, y: 0.65, z: r.cz + 1.8, sx: 0.95, sy: 1.1, sz: 0.95 });
+        });
+      } else if (r.type === 'water') {
+        addF1Wall(r.cx, r.cz - hd, r.w, t); addF1Wall(r.cx, r.cz + hd, r.w, t);
+        [-2.2, 2.2].forEach((dz) => f1Coolers.push({ x: r.cx - 4.8, y: 1.4, z: r.cz + dz, sx: 1.8, sy: 2.6, sz: 1.8 }));
+      } else if (r.type === 'restroom_m' || r.type === 'restroom_f') {
+        addF1Wall(r.cx, r.cz - hd, r.w, t); addF1Wall(r.cx, r.cz + hd, r.w, t);
+        [-2.6, 0, 2.6].forEach((dz) => addF1Wall(r.cx - 3.6, r.cz + dz, 4.8, 0.28, 3.0));
+      } else if (r.type === 'lift') {
+        const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(r.w - 0.8, 5.2, r.d - 0.8)), new THREE.LineBasicMaterial({ color: '#38bdf8' }));
+        frame.position.set(r.cx, 2.6, r.cz); ab1Floor1.add(frame);
+      }
+
+      const lw = r.w >= 32 || r.type === 'ece_lab' ? 20 : 15.5;
+      const sp = createIconPillSprite(r.label, r.icon, r.accent, lw, 3.8, r.type === 'ece_lab' ? 'rgba(13, 62, 58, 0.95)' : undefined);
+      sp.position.set(r.cx, 6.2, r.cz);
+      ab1Floor1.add(sp);
+      ab1LabelSprites.set(r.id, { sprite: sp, baseW: lw, baseH: 3.8 });
+    });
+
+    addInstanced(ab1Floor1, new THREE.BoxGeometry(1, 1, 1), woodMat, f1Desks);
+    addInstanced(ab1Floor1, new THREE.BoxGeometry(1, 1, 1), chairMat, f1Chairs);
+    addInstanced(ab1Floor1, new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.4 }), f1EceUnits);
+    addInstanced(ab1Floor1, new THREE.BoxGeometry(1, 1, 1), ab1EceLedMat, f1EceLeds);
+    addInstanced(ab1Floor1, new THREE.BoxGeometry(1, 1, 1), steelMat, f1Coolers);
+
+    const eceLight = new THREE.PointLight('#2dd4bf', 0.45, 56);
+    eceLight.position.set(39, AB1_STACK_GAP + 10, 19);
+    ab1Group.add(eceLight); ab1WarmLights.push(eceLight);
+
+    const badgeF1 = createIconPillSprite('1ST FLOOR • AB-1', '1', '#818cf8', 34, 6.2, 'rgba(49, 46, 129, 0.95)');
+    badgeF1.position.set(AB1_GF_W / 2 + 24, 3.0, -34);
+    ab1Floor1.add(badgeF1);
+    ab1FloorBadges.set(0, badge);
+    ab1FloorBadges.set(1, badgeF1);
+
+    ab1ConnectorsGroup = new THREE.Group();
+    ab1Group.add(ab1Floor1, ab1ConnectorsGroup);
+    rebuildAB1VerticalConnectors(AB1_STACK_GAP);
+
     ab1RouteGroup = new THREE.Group();
     ab1RouteF0 = new THREE.Group();
     ab1RouteF1 = new THREE.Group();
@@ -1752,12 +2032,81 @@
     ab1RouteGroup.add(ab1RouteF0, ab1RouteF1, ab1RouteStairs);
     ab1Group.add(ab1RouteGroup);
 
+    ab1Floor1.position.y = AB1_STACK_GAP;
     indoorRoot.add(ab1Group);
   }
 
-  function setIndoorFloor() {
-    // AB-1 Ground Floor single-level diorama; kept for API compatibility
-    if (window.isIndoorMode && currentBuildingKey === 'ab1') frameCamera('ab1');
+  function rebuildAB1VerticalConnectors(gap) {
+    if (!ab1ConnectorsGroup) return;
+    while (ab1ConnectorsGroup.children.length) ab1ConnectorsGroup.remove(ab1ConnectorsGroup.children[0]);
+    const stairMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#b45309', emissiveIntensity: 0.45, roughness: 0.35 });
+    const glassShaftMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', transparent: true, opacity: 0.16, side: THREE.DoubleSide });
+
+    // NE Steps (A) & Central Steps (B) spanning F0 -> F1
+    [{ x: 36.5, z: -71, w: 10, d: 9 }, { x: 8.5, z: 22, w: 13, d: 7.5 }].forEach((sc) => {
+      const steps = Math.max(8, Math.round(gap / 2.2));
+      for (let i = 0; i < steps; i++) {
+        const t = i / (steps - 1);
+        const tread = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, sc.d), stairMat);
+        tread.position.set(sc.x - sc.w / 2 + t * sc.w, 0.6 + t * (gap - 0.9), sc.z);
+        ab1ConnectorsGroup.add(tread);
+      }
+      const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sc.w + 1, gap, sc.d + 1)), new THREE.LineBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.4 }));
+      box.position.set(sc.x, gap / 2, sc.z); ab1ConnectorsGroup.add(box);
+    });
+
+    // Sleek Glass Lift Shaft + moving cabin spanning F0 -> F1
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(11.5, gap, 8.2), glassShaftMat);
+    shaft.position.set(-8, gap / 2, 22); ab1ConnectorsGroup.add(shaft);
+    const rim = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(11.8, gap, 8.5)), new THREE.LineBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.7 }));
+    rim.position.set(-8, gap / 2, 22); ab1ConnectorsGroup.add(rim);
+    ab1LiftCabin = new THREE.Mesh(
+      new THREE.BoxGeometry(9.6, 3.8, 6.6),
+      new THREE.MeshStandardMaterial({ color: '#0ea5e9', emissive: '#0284c7', emissiveIntensity: 0.85, transparent: true, opacity: 0.78 })
+    );
+    ab1LiftCabin.position.set(-8, gap * 0.5, 22);
+    ab1ConnectorsGroup.add(ab1LiftCabin);
+  }
+
+  function applyAB1FloorView(view, moveCam = true) {
+    ab1FloorView = view === 'both' ? 'all' : view;
+    if (!ab1Floor0 || !ab1Floor1 || !ab1ConnectorsGroup) return;
+    const gap = getAB1FloorGap();
+    const showF0 = true;
+    const showF1 = ab1FloorView === 'all' || ab1FloorView === '1' || ab1FloorView === 'exploded';
+
+    ab1Floor0.visible = showF0;
+    ab1Floor1.visible = showF1;
+    ab1Floor1.position.y = gap;
+    ab1ConnectorsGroup.visible = ab1FloorView === 'all' || ab1FloorView === 'exploded';
+    if (ab1FloorView === 'all' || ab1FloorView === 'exploded') rebuildAB1VerticalConnectors(gap);
+
+    AB1_ROOMS.forEach((r) => { const e = ab1LabelSprites.get(r.id); if (e) e.sprite.visible = ab1FloorView !== '1'; });
+    AB1_F1_ROOMS.forEach((r) => { const e = ab1LabelSprites.get(r.id); if (e) e.sprite.visible = showF1; });
+    const fb0 = ab1FloorBadges.get(0), fb1 = ab1FloorBadges.get(1);
+    if (fb0) fb0.visible = ab1FloorView !== '1';
+    if (fb1) fb1.visible = showF1;
+    const vtN = ab1VoidTags.get('n'), vtS = ab1VoidTags.get('s');
+    if (vtN) vtN.visible = showF1;
+    if (vtS) vtS.visible = showF1;
+
+    if (ab1RouteF0) ab1RouteF0.visible = ab1FloorView !== '1';
+    if (ab1RouteF1) ab1RouteF1.visible = showF1;
+    if (ab1RouteStairs) ab1RouteStairs.visible = ab1FloorView === 'all' || ab1FloorView === 'exploded';
+
+    if (ab1CurrentRoute) renderAB1RouteMeshes();
+
+    document.querySelectorAll('.indoor-floor-btn').forEach((btn) => {
+      btn.className = btn.dataset.floor === ab1FloorView
+        ? 'indoor-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-bold bg-indigo-500 text-white whitespace-nowrap transition'
+        : 'indoor-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-slate-800/95 text-slate-100 border border-white/15 hover:bg-slate-700 whitespace-nowrap transition';
+    });
+
+    if (moveCam && window.isIndoorMode && currentBuildingKey === 'ab1') frameCamera('ab1');
+  }
+
+  function setIndoorFloor(view, moveCam = true) {
+    applyAB1FloorView(view, moveCam);
   }
 
   function updateAB1Labels(res) {
@@ -1772,6 +2121,65 @@
     });
   }
 
+  function renderAB1RouteMeshes() {
+    [ab1RouteF0, ab1RouteF1, ab1RouteStairs].forEach((g) => { while (g && g.children.length) g.remove(g.children[0]); });
+    ab1AnimCurve = null; ab1Chevrons = []; ab1Beacons = [];
+    if (!ab1CurrentRoute || ab1CurrentRoute.path.length < 2) { updateAB1Labels(null); return; }
+
+    const path = ab1CurrentRoute.path;
+    const fGroups = { 0: ab1RouteF0, 1: ab1RouteF1 };
+    const fColors = { 0: ['#67e8f9', '#06b6d4'], 1: ['#6ee7b7', '#10b981'] };
+    const nodePos = (id) => new THREE.Vector3(AB1_NODES[id].xz[0], getAB1FloorY(AB1_NODES[id].floor) + 1.65, AB1_NODES[id].xz[1]);
+
+    const drawTube = (grp, pts, coreHex, haloHex) => {
+      if (!grp || pts.length < 2) return;
+      const c = createSharpPathCurve(pts);
+      const segs = Math.max(24, pts.length * 10);
+      const h = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 1.55, 8, false), new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.32, depthTest: false }));
+      const m = new THREE.Mesh(new THREE.TubeGeometry(c, segs, 0.72, 8, false), new THREE.MeshBasicMaterial({ color: coreHex, depthTest: false }));
+      h.renderOrder = 14; m.renderOrder = 16; grp.add(h, m);
+    };
+
+    const fullPts = [];
+    let runFloor = AB1_NODES[path[0]].floor, runPts = [];
+    for (let i = 0; i < path.length; i++) {
+      const id = path[i], next = path[i + 1], f = AB1_NODES[id].floor, p = nodePos(id);
+      fullPts.push(p.clone());
+      if (f !== runFloor) { drawTube(fGroups[runFloor], runPts, fColors[runFloor][0], fColors[runFloor][1]); runFloor = f; runPts = [p.clone()]; }
+      else runPts.push(p.clone());
+      if (next && AB1_NODES[next].floor !== f) {
+        const np = nodePos(next), mid = p.clone().lerp(np, 0.5);
+        drawTube(ab1RouteStairs, [p.clone(), mid, np.clone()], '#fde047', '#f59e0b');
+        fullPts.push(mid);
+      }
+    }
+    drawTube(fGroups[runFloor], runPts, fColors[runFloor][0], fColors[runFloor][1]);
+
+    const addBeacon = (grp, pos, col, rCol) => {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 3.8, 8), new THREE.MeshBasicMaterial({ color: rCol, depthTest: false }));
+      stem.position.set(pos.x, pos.y + 1.9, pos.z);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(1.9, 16, 16), new THREE.MeshBasicMaterial({ color: col, depthTest: false }));
+      orb.position.set(pos.x, pos.y + 4.3, pos.z);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.3, 24), new THREE.MeshBasicMaterial({ color: rCol, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthTest: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.set(pos.x, pos.y - 1.3, pos.z);
+      stem.renderOrder = 18; orb.renderOrder = 22; ring.renderOrder = 17;
+      grp.add(stem, orb, ring); ab1Beacons.push({ orb, ring, baseY: pos.y + 4.3 });
+    };
+    addBeacon(fGroups[AB1_NODES[path[0]].floor], nodePos(path[0]), '#10b981', '#6ee7b7');
+    addBeacon(fGroups[AB1_NODES[path[path.length - 1]].floor], nodePos(path[path.length - 1]), '#ef4444', '#fda4af');
+
+    ab1AnimCurve = createSharpPathCurve(fullPts);
+    const target = ab1CurrentRoute.crossFloor ? ab1RouteStairs : fGroups[AB1_NODES[path[0]].floor];
+    const chevCount = ab1CurrentRoute.crossFloor ? 6 : 4;
+    for (let k = 0; k < chevCount; k++) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.25, 3.0, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }));
+      cone.rotation.x = Math.PI / 2;
+      const h = new THREE.Group(); h.add(cone); h.renderOrder = 26; h.userData.phase = k / chevCount;
+      target.add(h); ab1Chevrons.push(h);
+    }
+    updateAB1Labels(ab1CurrentRoute);
+  }
+
   function computeAB1Route() {
     const startSel = document.getElementById('indoor-start');
     const endSel = document.getElementById('indoor-end');
@@ -1780,49 +2188,17 @@
     if (!res) { showToast('No route found in AB-1.'); return; }
     ab1CurrentRoute = res;
 
-    while (ab1RouteF0.children.length) ab1RouteF0.remove(ab1RouteF0.children[0]);
-    ab1AnimCurve = null; ab1Chevrons = []; ab1Beacons = [];
-
-    if (res.path.length >= 2) {
-      const pts = res.path.map((id) => new THREE.Vector3(AB1_NODES[id].xz[0], 1.75, AB1_NODES[id].xz[1]));
-      const curve = createSharpPathCurve(pts);
-      const segs = Math.max(32, pts.length * 10);
-      const halo = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, 1.55, 8, false), new THREE.MeshBasicMaterial({ color: '#06b6d4', transparent: true, opacity: 0.32, depthTest: false }));
-      const core = new THREE.Mesh(new THREE.TubeGeometry(curve, segs, 0.72, 8, false), new THREE.MeshBasicMaterial({ color: '#67e8f9', depthTest: false }));
-      halo.renderOrder = 14; core.renderOrder = 16;
-      ab1RouteF0.add(halo, core);
-
-      const addBeacon = (pos, col, rCol) => {
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 3.8, 8), new THREE.MeshBasicMaterial({ color: rCol, depthTest: false }));
-        stem.position.set(pos.x, pos.y + 1.9, pos.z);
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(1.9, 16, 16), new THREE.MeshBasicMaterial({ color: col, depthTest: false }));
-        orb.position.set(pos.x, pos.y + 4.3, pos.z);
-        const ring = new THREE.Mesh(new THREE.RingGeometry(2.2, 3.3, 24), new THREE.MeshBasicMaterial({ color: rCol, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthTest: false }));
-        ring.rotation.x = -Math.PI / 2; ring.position.set(pos.x, 0.35, pos.z);
-        stem.renderOrder = 18; orb.renderOrder = 22; ring.renderOrder = 17;
-        ab1RouteF0.add(stem, orb, ring); ab1Beacons.push({ orb, ring, baseY: pos.y + 4.3 });
-      };
-      addBeacon(pts[0], '#10b981', '#6ee7b7');
-      addBeacon(pts[pts.length - 1], '#ef4444', '#fda4af');
-
-      ab1AnimCurve = curve;
-      for (let k = 0; k < 4; k++) {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(1.25, 3.0, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }));
-        cone.rotation.x = Math.PI / 2;
-        const h = new THREE.Group(); h.add(cone); h.renderOrder = 26; h.userData.phase = k / 4;
-        ab1RouteF0.add(h); ab1Chevrons.push(h);
-      }
-    }
-
-    updateAB1Labels(res);
+    if (res.crossFloor) applyAB1FloorView(ab1FloorView === 'exploded' ? 'exploded' : 'all', true);
+    else applyAB1FloorView(String(AB1_NODES[res.path[0]].floor), true);
 
     const statsEl = document.getElementById('indoor-stats');
     if (statsEl) {
       statsEl.classList.remove('hidden');
       const meters = Math.round(res.distance);
       document.getElementById('indoor-stat-dist').textContent = `${meters} m`;
-      document.getElementById('indoor-stat-floors').textContent = `${Math.max(1, Math.round(meters / 65))} min`;
-      document.getElementById('indoor-stat-steps').textContent = accessibleOnly ? 'Step-Free' : 'Ground Flr';
+      const sf = AB1_NODES[res.path[0]].floor, ef = AB1_NODES[res.path[res.path.length - 1]].floor;
+      document.getElementById('indoor-stat-floors').textContent = res.crossFloor ? `${sf === 0 ? 'G' : 'F1'}→${ef === 0 ? 'G' : 'F1'}` : `${Math.max(1, Math.round(meters / 65))} min`;
+      document.getElementById('indoor-stat-steps').textContent = res.connector ? res.connector.split(' ')[0] : (accessibleOnly ? 'Lift OK' : 'Same Flr');
     }
     const dirsEl = document.getElementById('indoor-directions');
     if (dirsEl) {
@@ -2622,12 +2998,13 @@
       startSel.value = 'dh0_entry';
       endSel.value = 'dh1_vip';
     } else {
-      AB1_ROOMS.forEach((r) => {
-        const opt = `<option value="${r.id}">${r.icon} ${r.label}</option>`;
+      AB1_ALL_ROOMS.forEach((r) => {
+        const tag = r.floor === 0 ? 'G' : 'F1';
+        const opt = `<option value="${r.id}">${tag} • ${r.icon} ${r.label}</option>`;
         startSel.insertAdjacentHTML('beforeend', opt); endSel.insertAdjacentHTML('beforeend', opt);
       });
       startSel.value = 'ab1_entry_w';
-      endSel.value = 'ab1_tt_area';
+      endSel.value = 'ab1f1_105';
     }
   }
 
@@ -2656,8 +3033,15 @@
         : (dhFloorView === 'all' ? new THREE.Vector3(68, 134, 162) : new THREE.Vector3(26, 132, 108));
       camAnimTarget = target; camAnimPos = target.clone().add(off);
     } else {
-      const target = new THREE.Vector3(origin.x + shiftX, origin.y + 2, origin.z + 2);
-      camAnimTarget = target; camAnimPos = target.clone().add(new THREE.Vector3(26, 148, 112));
+      const isExp = ab1FloorView === 'exploded';
+      const fy = isExp
+        ? AB1_EXPLODED_GAP * 0.55
+        : (ab1FloorView === 'all' ? AB1_STACK_GAP * 0.55 : Number(ab1FloorView) * AB1_STACK_GAP + 2);
+      const target = new THREE.Vector3(origin.x + shiftX, origin.y + fy, origin.z + 2);
+      const off = isExp
+        ? new THREE.Vector3(88, 158, 208)
+        : (ab1FloorView === 'all' ? new THREE.Vector3(62, 146, 156) : new THREE.Vector3(26, 148, 112));
+      camAnimTarget = target; camAnimPos = target.clone().add(off);
     }
   }
 
@@ -2671,6 +3055,7 @@
       if (ab1FishTankLight) ab1FishTankLight.intensity = 2.4;
       if (ab1SkylightLight) ab1SkylightLight.intensity = 1.1;
       if (ab1AquaGlowMat) ab1AquaGlowMat.emissiveIntensity = 1.8;
+      if (ab1EceLedMat) ab1EceLedMat.emissiveIntensity = 2.4;
       if (ab1CorridorMat) ab1CorridorMat.color.set('#334155');
       ab1RoomMeshes.forEach((m) => m.userData.baseMat.color.set(m.userData.nightColor));
       if (ab2MonitorMat) ab2MonitorMat.emissiveIntensity = 2.0;
@@ -2695,6 +3080,7 @@
       if (ab1FishTankLight) ab1FishTankLight.intensity = 1.0;
       if (ab1SkylightLight) ab1SkylightLight.intensity = 0.55;
       if (ab1AquaGlowMat) ab1AquaGlowMat.emissiveIntensity = 0.85;
+      if (ab1EceLedMat) ab1EceLedMat.emissiveIntensity = 0.9;
       if (ab1CorridorMat) ab1CorridorMat.color.set('#f1ede6');
       ab1RoomMeshes.forEach((m) => m.userData.baseMat.color.set(m.userData.dayColor));
       if (ab2MonitorMat) ab2MonitorMat.emissiveIntensity = 0.7;
@@ -2802,17 +3188,16 @@
   function getWalkFloorY(key, floorNum) {
     if (key === 'ab2') return getAB2FloorY(floorNum);
     if (key === 'dining') return getDHFloorY(floorNum);
-    return 0;
+    return getAB1FloorY(floorNum);
   }
 
   function getWalkNodeMeta(key, id) {
     if (key === 'ab2') return { n: AB2_NODES[id], name: AB2_NAMES[id] || null, conn: getConnectorName(id) };
     if (key === 'dining') return { n: DH_NODES[id], name: DH_NAMES[id] || null, conn: getDHConnectorName(id) };
-    return { n: AB1_NODES[id], name: AB1_NAMES[id] || null, conn: '' };
+    return { n: AB1_NODES[id], name: AB1_NAMES[id] || null, conn: getAB1ConnectorName(id) };
   }
 
   function formatWalkFloorShort(key, f) {
-    if (key === 'ab1') return 'Ground Floor';
     if (f === 0) return 'Ground Floor';
     return `Floor ${f}`;
   }
@@ -2928,7 +3313,6 @@
   }
 
   function setWalkFloorVisibility(key, mode, floorNum) {
-    if (key === 'ab1') return;
     if (walkState.activeViewMode === mode && walkState.activeFloor === floorNum) return;
     walkState.activeViewMode = mode;
     walkState.activeFloor = floorNum;
@@ -2937,6 +3321,8 @@
       if (ab2FloorView !== targetView) applyAB2FloorView(targetView, false);
     } else if (key === 'dining') {
       if (dhFloorView !== targetView) applyDHFloorView(targetView, false);
+    } else if (key === 'ab1') {
+      if (ab1FloorView !== targetView) applyAB1FloorView(targetView, false);
     }
   }
 
@@ -2967,11 +3353,12 @@
     // Save camera & floor view so Stop restores cleanly
     walkState.savedCamPos = camera.position.clone();
     walkState.savedCamTarget = controls.target.clone();
-    walkState.savedFloorView = currentBuildingKey === 'ab2' ? ab2FloorView : (currentBuildingKey === 'dining' ? dhFloorView : '0');
+    walkState.savedFloorView = currentBuildingKey === 'ab2' ? ab2FloorView : (currentBuildingKey === 'dining' ? dhFloorView : ab1FloorView);
 
     // Reset stacked floor gap (exploded view would distort stair/lift walk height)
     if (currentBuildingKey === 'ab2' && ab2FloorView === 'exploded') applyAB2FloorView('all', false);
     if (currentBuildingKey === 'dining' && dhFloorView === 'exploded') applyDHFloorView('all', false);
+    if (currentBuildingKey === 'ab1' && ab1FloorView === 'exploded') applyAB1FloorView('all', false);
 
     walkState.active = true;
     walkState.paused = false;
@@ -3040,6 +3427,7 @@
     if (wasActive && restoreCam && window.isIndoorMode) {
       if (prevKey === 'ab2' && prevView) applyAB2FloorView(prevView, false);
       if (prevKey === 'dining' && prevView) applyDHFloorView(prevView, false);
+      if (prevKey === 'ab1' && prevView) applyAB1FloorView(prevView, false);
       if (prevPos && prevTarget) {
         camAnimPos = prevPos.clone();
         camAnimTarget = prevTarget.clone();
@@ -3113,6 +3501,7 @@
     if (walkState.liftOverride) {
       if (currentBuildingKey === 'ab2' && ab2LiftCabin) ab2LiftCabin.position.y = pos.y + 1.9;
       if (currentBuildingKey === 'dining' && dhLiftCabin) dhLiftCabin.position.y = pos.y + 1.9;
+      if (currentBuildingKey === 'ab1' && ab1LiftCabin) ab1LiftCabin.position.y = pos.y + 1.9;
     }
 
     // Update 3D walker avatar pose & limb swing
@@ -3172,9 +3561,15 @@
       const destFloor = seg.toFloor;
       if (currentBuildingKey === 'ab2') applyAB2FloorView(String(destFloor), false);
       if (currentBuildingKey === 'dining') applyDHFloorView(String(destFloor), false);
+      if (currentBuildingKey === 'ab1') applyAB1FloorView(String(destFloor), false);
       updateWalkControlBarUI(`Arrived at ${walkState.destLabel}!`, 1, 0);
       if (window.VoiceNav) window.VoiceNav.announceArrival(walkState.destLabel);
       showToast(`Arrived at ${walkState.destLabel}!`);
+      if (typeof window._crossNavOnIndoorArrive === 'function') {
+        const cb = window._crossNavOnIndoorArrive;
+        window._crossNavOnIndoorArrive = null;
+        cb();
+      }
     }
   }
 
@@ -3221,11 +3616,11 @@
         ? 'GROUND, 1ST, 2ND & 3RD FLOOR • OPEN VOIDS'
         : (currentBuildingKey === 'dining'
           ? '3 FLOORS • STUDENT & STAFF MESS • LIFT'
-          : 'Ground Floor • Courtyard, Aquarium & TT');
+          : 'GROUND & 1ST FLOOR • DOUBLE-HEIGHT VOIDS');
     }
     document.getElementById('ab2-floor-switcher')?.classList.toggle('hidden', currentBuildingKey !== 'ab2');
     document.getElementById('dining-floor-switcher')?.classList.toggle('hidden', currentBuildingKey !== 'dining');
-    document.getElementById('indoor-floor-switcher')?.classList.add('hidden');
+    document.getElementById('indoor-floor-switcher')?.classList.toggle('hidden', currentBuildingKey !== 'ab1');
     document.getElementById('indoor-accessible-row')?.classList.remove('hidden');
     document.getElementById('indoor-directions')?.classList.remove('hidden');
     document.getElementById('indoor-click-bar')?.classList.add('hidden');
@@ -3250,7 +3645,7 @@
     showToast(
       currentBuildingKey === 'ab2'
         ? 'Academic Block - 2 • 4-Floor View'
-        : (currentBuildingKey === 'dining' ? 'Dining Hall • 3-Floor Mess Complex' : 'Academic Block - 1 • Ground Floor Diorama')
+        : (currentBuildingKey === 'dining' ? 'Dining Hall • 3-Floor Mess Complex' : 'Academic Block - 1 • 2-Floor View')
     );
   }
 
@@ -3304,6 +3699,11 @@
       const totalH = getDHFloorGap() * 2;
       dhLiftCabin.position.y = 2.2 + ((Math.sin(elapsedSec * 0.55) * 0.5 + 0.5) * Math.max(2, totalH - 4.4));
     }
+    // Animated Lift cabin traveling smoothly F0 <-> F1 in AB-1 (paused while walker rides lift)
+    if (currentBuildingKey === 'ab1' && ab1LiftCabin && ab1ConnectorsGroup && ab1ConnectorsGroup.visible && !walkState.liftOverride) {
+      const totalH = getAB1FloorGap();
+      ab1LiftCabin.position.y = 2.2 + ((Math.sin(elapsedSec * 0.58) * 0.5 + 0.5) * Math.max(2, totalH - 4.4));
+    }
     // Gently swimming 3D fish inside AB-1 Aquarium!
     if (currentBuildingKey === 'ab1' && ab1FishList.length) {
       ab1FishList.forEach((f) => {
@@ -3337,7 +3737,7 @@
         return dhFloor2Group.visible;
       });
     }
-    return ab1RoomMeshes;
+    return ab1RoomMeshes.filter((m) => (m.userData.room.floor === 0 ? ab1Floor0.visible : ab1Floor1.visible));
   }
 
   function onPointerMove(e) {
@@ -3361,9 +3761,7 @@
     clickedRoom = hits[0].object.userData.room;
     const bar = document.getElementById('indoor-click-bar'), nm = document.getElementById('indoor-click-name');
     if (bar && nm) {
-      nm.textContent = currentBuildingKey === 'ab2' || currentBuildingKey === 'dining'
-        ? `${clickedRoom.floor === 0 ? 'G' : 'F' + clickedRoom.floor} • ${clickedRoom.icon} ${clickedRoom.label}`
-        : `${clickedRoom.icon} ${clickedRoom.label}`;
+      nm.textContent = `${clickedRoom.floor === 0 ? 'G' : 'F' + clickedRoom.floor} • ${clickedRoom.icon} ${clickedRoom.label}`;
       bar.classList.remove('hidden');
     }
   }
@@ -3373,7 +3771,12 @@
   }
 
   function getActiveFloorTag() {
-    if (currentBuildingKey === 'ab1') return 'GF';
+    if (currentBuildingKey === 'ab1') {
+      if (ab1FloorView === '0') return 'Ground';
+      if (ab1FloorView === '1') return 'F1';
+      if (ab1FloorView === 'exploded') return 'Exploded';
+      return 'All Floors';
+    }
     if (currentBuildingKey === 'dining') {
       if (dhFloorView === '0') return 'G (Student)';
       if (dhFloorView === '1') return 'F1 (Staff)';
@@ -3463,7 +3866,7 @@
     document.querySelectorAll('.indoor-bldg-btn').forEach((b) => b.addEventListener('click', () => enterIndoorMode(b.dataset.bldg)));
     document.querySelectorAll('.ab2-floor-btn').forEach((b) => b.addEventListener('click', () => { applyAB2FloorView(b.dataset.ab2floor, true); updateIndoorSheetSummary(); }));
     document.querySelectorAll('.dh-floor-btn').forEach((b) => b.addEventListener('click', () => { applyDHFloorView(b.dataset.dhfloor, true); updateIndoorSheetSummary(); }));
-    document.querySelectorAll('.indoor-floor-btn').forEach((b) => b.addEventListener('click', () => setIndoorFloor(b.dataset.floor, true)));
+    document.querySelectorAll('.indoor-floor-btn').forEach((b) => b.addEventListener('click', () => { setIndoorFloor(b.dataset.floor, true); updateIndoorSheetSummary(); }));
     document.getElementById('btn-indoor-exit-bottom')?.addEventListener('click', exitIndoorMode);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerdown', (e) => { pointerDownPos = { x: e.clientX, y: e.clientY }; });
@@ -3476,6 +3879,7 @@
   window.enterIndoorMode = enterIndoorMode;
   window.exitIndoorMode = exitIndoorMode;
   window.setIndoorFloor = setIndoorFloor;
+  window.applyAB1FloorView = applyAB1FloorView;
   window.applyAB2FloorView = applyAB2FloorView;
   window.applyDHFloorView = applyDHFloorView;
   window.computeIndoorRoute = computeIndoorRoute;
@@ -3488,6 +3892,7 @@
   window.findDHPath = findDHPath;
   window.findIndoorPath = findAB1Path;
   window.AB1_ROOMS = AB1_ROOMS;
+  window.AB1_F1_ROOMS = AB1_F1_ROOMS;
   window.AB1_NODES = AB1_NODES;
   window.AB1_EDGES = AB1_EDGES;
   window.AB1_OUTDOOR_CONNECTORS = AB1_OUTDOOR_CONNECTORS;

@@ -128,14 +128,22 @@
 
     <div id="nav-drawer-header" class="flex items-center justify-between gap-2">
       <div class="text-xs font-bold uppercase tracking-wider text-cyan-400">Dijkstra Shortest Path</div>
-      <button
-        id="btn-drawer-toggle"
-        type="button"
-        aria-expanded="true"
-        aria-controls="drawer-body"
-        title="Minimize panel"
-        class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold leading-none flex items-center justify-center transition"
-      >&minus;</button>
+      <div class="flex items-center gap-1.5">
+        <button
+          id="btn-room-to-room"
+          type="button"
+          title="Cross-Building Room-to-Room Door-to-Door Routing"
+          class="px-2 py-1 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-[10px] font-extrabold shadow transition whitespace-nowrap"
+        >&#128682; Room-to-Room</button>
+        <button
+          id="btn-drawer-toggle"
+          type="button"
+          aria-expanded="true"
+          aria-controls="drawer-body"
+          title="Minimize panel"
+          class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-sm font-bold leading-none flex items-center justify-center transition"
+        >&minus;</button>
+      </div>
     </div>
 
     <div id="drawer-body" class="mt-3">
@@ -268,16 +276,24 @@
     </div>
 
     <div id="indoor-desktop-header" class="flex items-center justify-between gap-2">
-      <div>
-        <div id="indoor-subtitle" class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">Ground, 1st, 2nd &amp; 3rd Floor &bull; Open Voids</div>
-        <div id="indoor-title" class="text-sm font-bold text-white leading-tight">Academic Block - 2</div>
+      <div class="min-w-0">
+        <div id="indoor-subtitle" class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 truncate">Ground, 1st, 2nd &amp; 3rd Floor &bull; Open Voids</div>
+        <div id="indoor-title" class="text-sm font-bold text-white leading-tight truncate">Academic Block - 2</div>
       </div>
-      <button
-        id="btn-indoor-minimize"
-        type="button"
-        title="Minimize Indoor Panel"
-        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/20 text-[11px] font-semibold transition whitespace-nowrap"
-      >&mdash; Hide</button>
+      <div class="flex items-center gap-1 shrink-0">
+        <button
+          id="btn-indoor-cross"
+          type="button"
+          title="Cross-Building Room-to-Room Routing"
+          class="px-2 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/40 text-[10px] font-bold transition whitespace-nowrap"
+        >&#127760; Cross-Building</button>
+        <button
+          id="btn-indoor-minimize"
+          type="button"
+          title="Minimize Indoor Panel"
+          class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/20 text-[10px] font-semibold transition whitespace-nowrap"
+        >&mdash; Hide</button>
+      </div>
     </div>
 
     <div id="indoor-sheet-body">
@@ -318,13 +334,16 @@
       </div>
     </div>
 
-    <!-- Floor Switcher (Shown for AB-1 2-floor cutaway) -->
+    <!-- AB-1 2-Floor Switcher HUD (All Floors / Exploded / Ground / 1st Floor) -->
     <div id="indoor-floor-switcher" class="hidden mt-3">
-      <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">Floor Switcher</div>
-      <div class="flex gap-1.5">
-        <button type="button" data-floor="0" class="indoor-floor-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-cyan-500 text-slate-950 transition">Floor 0</button>
-        <button type="button" data-floor="1" class="indoor-floor-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">Floor 1</button>
-        <button type="button" data-floor="both" class="indoor-floor-btn flex-1 py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 transition">Both</button>
+      <div class="text-[10px] uppercase tracking-wider text-indigo-300/90 mb-1.5">AB-1 Floor View</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" data-floor="all" class="indoor-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-bold bg-indigo-500 text-white whitespace-nowrap transition">All Floors (3D)</button>
+        <button type="button" data-floor="exploded" class="indoor-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">Exploded View</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+        <button type="button" data-floor="0" class="indoor-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">Ground</button>
+        <button type="button" data-floor="1" class="indoor-floor-btn py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-white/10 text-slate-200 hover:bg-white/20 whitespace-nowrap transition">1st Floor</button>
       </div>
     </div>
 
@@ -457,6 +476,56 @@
     </div>
   </div>
 
+  <!-- Cross-Building Door-to-Door Room-to-Room Navigator Panel -->
+  <div id="cross-nav-panel" class="hidden fixed top-24 right-4 z-50 w-[min(94vw,380px)] max-h-[75vh] overflow-y-auto rounded-2xl border border-emerald-400/45 p-4 shadow-2xl">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-300">Indoor &rarr; Outdoor &rarr; Indoor</div>
+        <div class="text-sm font-bold text-white leading-tight">&#128682; Room-to-Room Navigator</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="cross-btn-min" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-white/20 text-[10px] font-semibold transition whitespace-nowrap">&mdash; Minimize</button>
+        <button id="cross-btn-close" type="button" aria-label="Close Room-to-Room Navigator" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-rose-500/35 text-slate-200 hover:text-rose-100 text-base leading-none flex items-center justify-center transition">&times;</button>
+      </div>
+    </div>
+
+    <div id="cross-nav-body" class="mt-3 space-y-2.5">
+      <div>
+        <label for="cross-start" class="text-[11px] text-slate-300 font-medium">From (Building &bull; Floor &bull; Room)</label>
+        <select id="cross-start" class="mt-1 w-full rounded-xl bg-slate-800 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="flex-1 h-px bg-white/10"></div>
+        <button id="cross-btn-swap" type="button" class="px-2.5 py-0.5 rounded-lg bg-slate-800 hover:bg-emerald-400 hover:text-slate-950 border border-white/15 text-[11px] font-bold text-emerald-300 transition">&#8644; Swap</button>
+        <div class="flex-1 h-px bg-white/10"></div>
+      </div>
+
+      <div>
+        <label for="cross-end" class="text-[11px] text-slate-300 font-medium">To (Building &bull; Floor &bull; Room)</label>
+        <select id="cross-end" class="mt-1 w-full rounded-xl bg-slate-800 border border-white/15 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400"></select>
+      </div>
+
+      <label class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-800/80 border border-white/10 cursor-pointer">
+        <span class="text-[11px] font-semibold text-sky-200">&#9855; Accessible Route (Lift Only)</span>
+        <input id="cross-accessible" type="checkbox" class="accent-emerald-400 w-4 h-4 cursor-pointer" />
+      </label>
+
+      <div class="flex gap-2">
+        <button id="cross-btn-show" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-xs shadow-lg transition">Show 3-Leg Route</button>
+        <button id="cross-btn-walk" type="button" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs shadow-lg transition whitespace-nowrap">&#128694; Walk Full Route</button>
+      </div>
+
+      <div id="cross-results" class="hidden pt-1"></div>
+    </div>
+  </div>
+
+  <!-- Live Multi-Leg Full Walk Status Badge (Top-Center) -->
+  <div id="cross-leg-badge" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 rounded-full bg-slate-900/95 backdrop-blur-xl border border-emerald-400/55 px-4 py-1.5 shadow-2xl">
+    <span id="cross-leg-badge-text" class="text-xs font-bold text-emerald-200 whitespace-nowrap">Leg 1/3</span>
+    <button id="cross-leg-stop" type="button" class="px-2 py-0.5 rounded-full bg-rose-500/25 hover:bg-rose-500/45 text-rose-200 border border-rose-400/40 text-[10px] font-bold transition">&#9209; Stop</button>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-500/40 text-xs font-medium text-cyan-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
@@ -468,7 +537,8 @@
   <script src="js/dijkstra.js"></script>
   <script src="js/ui.js?v=10"></script>
   <script src="js/events.js?v=10"></script>
-  <script src="js/indoor-nav.js?v=14"></script>
+  <script src="js/indoor-nav.js?v=16"></script>
+  <script src="js/cross-nav.js?v=1"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
