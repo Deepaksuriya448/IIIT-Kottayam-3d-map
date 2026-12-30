@@ -109,6 +109,7 @@
       <button id="btn-indoor-ab2" title="Open Academic Block -2 Indoor Diorama" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/25 hover:bg-cyan-500 text-cyan-200 hover:text-slate-950 border border-cyan-400/45 transition">Indoor View (AB-2)</button>
       <button id="btn-indoor-top" title="Open Academic Block - 1 Indoor View" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500 text-indigo-200 hover:text-white border border-indigo-400/35 transition">AB-1</button>
       <button id="btn-indoor-dining" title="Open Dining Hall 3-Floor Indoor View" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-slate-950 border border-amber-400/40 transition">Dining Hall</button>
+      <button id="btn-cors-toggle" title="Survey of India CORS / KML Overlay" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500 text-emerald-200 hover:text-slate-950 border border-emerald-400/40 transition">CORS / KML</button>
       <label class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-lg">
         Load .GLB
         <input id="glb-input" type="file" accept=".glb,.gltf" class="hidden" />
@@ -526,6 +527,36 @@
     <button id="cross-leg-stop" type="button" class="px-2 py-0.5 rounded-full bg-rose-500/25 hover:bg-rose-500/45 text-rose-200 border border-rose-400/40 text-[10px] font-bold transition">&#9209; Stop</button>
   </div>
 
+  <!-- Survey of India CORS / KML Overlay Panel -->
+  <div id="cors-panel" class="hidden fixed top-24 right-4 z-30 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-2xl border border-emerald-400/40 p-3.5 shadow-2xl">
+    <div class="flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-300">WGS84 Georeferenced</div>
+        <div class="text-sm font-bold text-white leading-tight truncate">&#128225; CORS / KML Layer</div>
+        <div id="cors-source-name" class="text-[10px] text-slate-400 truncate mt-0.5">No KML loaded</div>
+      </div>
+      <button id="cors-btn-close" type="button" aria-label="Close CORS panel" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-base leading-none flex items-center justify-center transition">&times;</button>
+    </div>
+
+    <div id="cors-stats" class="mt-2.5 grid grid-cols-3 gap-2 text-center rounded-xl bg-slate-950/75 border border-white/10 p-2">
+      <div><div class="text-[9px] text-slate-400">POINTS</div><div class="text-xs font-bold text-emerald-300">0</div></div>
+      <div><div class="text-[9px] text-slate-400">PATHS/POLY</div><div class="text-xs font-bold text-cyan-300">0</div></div>
+      <div><div class="text-[9px] text-slate-400">ON CAMPUS</div><div class="text-xs font-bold text-amber-300">0</div></div>
+    </div>
+
+    <div class="mt-2.5 flex gap-1.5">
+      <label class="flex-1 cursor-pointer py-1.5 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-bold text-center transition">
+        Upload .KML
+        <input id="cors-file-input" type="file" accept=".kml" class="hidden" />
+      </label>
+      <button id="cors-btn-vis" type="button" class="flex-1 py-1.5 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/35 text-[10px] font-bold transition">Layer: ON</button>
+      <button id="cors-btn-clear" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/25 hover:text-rose-200 border border-white/15 text-[10px] font-semibold text-slate-200 transition">Clear</button>
+    </div>
+
+    <div id="cors-detail" class="hidden mt-2.5 rounded-xl bg-slate-950/80 border border-emerald-400/30 p-2.5"></div>
+    <div id="cors-list" class="mt-2.5 space-y-1.5 max-h-48 overflow-y-auto"></div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-slate-900/95 border border-cyan-500/40 text-xs font-medium text-cyan-200 shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
@@ -539,6 +570,7 @@
   <script src="js/events.js?v=10"></script>
   <script src="js/indoor-nav.js?v=16"></script>
   <script src="js/cross-nav.js?v=1"></script>
+  <script src="js/cors-bridge.js?v=1"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

@@ -36,6 +36,7 @@
     #nav-drawer,
     #indoor-panel,
     #cross-nav-panel,
+    #cors-panel,
     #info-card {
       background: rgba(11, 18, 32, 0.94) !important;
       backdrop-filter: blur(14px);
@@ -75,6 +76,7 @@
     body.indoor-active #nav-drawer,
     body.indoor-active #bottom-dock,
     body.indoor-active #info-card,
+    body.indoor-active #cors-panel,
     body.indoor-active #pin-container {
       display: none !important;
     }
